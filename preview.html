@@ -33,22 +33,6 @@
   .custom-scrollbar::-webkit-scrollbar-thumb, #code-editor::-webkit-scrollbar-thumb, #console-logs::-webkit-scrollbar-thumb { background: rgba(255, 215, 0, 0.15); border-radius: 2px; }
   .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(255, 215, 0, 0.3); }
 
-  /* Top chrome / tab bar */
-  .ws-tab { color: #64748B; border-color: transparent; background: transparent; }
-  .ws-tab.ws-tab-active { color: var(--neon-gold); border-color: var(--neon-gold); background: rgba(255,215,0,0.06); }
-  .ws-tab:hover:not(.ws-tab-active) { color: #CBD5E1; }
-
-  /* Browser tab layout */
-  #sandbox-viewport { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: #fff; }
-  #landing-hud { position: absolute; inset: 0; z-index: 20; }
-  #registry-panel {
-    position: fixed; top: 96px; right: 0; height: calc(100vh - 96px - 40px);
-    width: 20rem; max-width: 100vw;
-    background: #0A0D14; border-left: 1px solid rgba(255, 255, 255, 0.05);
-    transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    z-index: 40; display: flex; flex-direction: column;
-  }
-  #registry-panel.open { transform: translateX(0); }
 
   /* Editor container (sandbox tab) */
   .editor-container { font-family: 'Fira Code', monospace; font-size: 13px; line-height: 1.6; }
@@ -63,17 +47,59 @@
   input:checked + .slider { background-color: var(--neon-gold); }
   input:checked + .slider:before { transform: translateX(18px); background-color: #050814; }
 
-  #toast-deck, #toast-card { z-index: 999; }
+  #toast-card { z-index: 999; }
+
+  /* Console: keep the closed state compact and make the open state predictable. */
+  #panel-console {
+    height: 2rem;
+    min-height: 2rem;
+    transition: height 300ms ease;
+  }
+  #panel-console.console-is-open {
+    height: min(42vh, 28rem);
+    min-height: 10rem;
+  }
+  #console-content { display: none; min-height: 0; }
+  #panel-console.console-is-open #console-content { display: flex; }
+  #console-content.hidden { display: none !important; }
+  #console-logs { min-height: min-content; }
+  @media (min-width: 640px) {
+    #panel-console { height: 2.5rem; min-height: 2.5rem; }
+  }
+  @media (max-width: 639px) {
+    /* Keep the editor row from pushing the console below the viewport. */
+    main { min-height: 0; }
+    #workspace-wrapper { min-height: 0; overflow: hidden; }
+    #workspace-wrapper > #panel-editor,
+    #workspace-wrapper > #panel-preview { min-height: 0; }
+    #panel-console { width: 100%; height: 2.5rem; min-height: 2.5rem; }
+    #panel-console.console-is-open { height: min(46dvh, 24rem); min-height: 10rem; }
+    #console-header { min-height: 2.5rem; }
+  }
+
+  /* Console (strengthened): level badges, timestamps, line-jump, filter chips */
+  .console-entry { display: flex; align-items: flex-start; gap: 6px; padding: 3px 4px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .console-entry:last-child { border-bottom: none; }
+  .console-ts { color: #475569; font-size: 9px; padding-top: 1px; flex-shrink: 0; }
+  .console-badge { font-size: 8px; font-weight: 700; padding: 1px 4px; border-radius: 3px; flex-shrink: 0; letter-spacing: 0.05em; }
+  .console-badge-error { background: rgba(244,63,94,0.15); color: #FB7185; }
+  .console-badge-warn { background: rgba(245,158,11,0.15); color: #FBBF24; }
+  .console-badge-info { background: rgba(34,211,238,0.12); color: #67E8F9; }
+  .console-badge-log { background: rgba(148,163,184,0.12); color: #94A3B8; }
+  .console-msg { white-space: pre-wrap; word-break: break-word; flex: 1; min-width: 0; }
+  .console-msg-error { color: #FB7185; }
+  .console-msg-warn { color: #FBBF24; }
+  .console-msg-info { color: #67E8F9; }
+  .console-msg-log { color: #CBD5E1; }
+  .console-jump { font-size: 9px; color: #FFD700; border: 1px solid rgba(255,215,0,0.3); border-radius: 4px; padding: 0 5px; flex-shrink: 0; background: rgba(255,215,0,0.06); cursor: pointer; }
+  .console-jump:hover { background: rgba(255,215,0,0.15); }
+  .console-filter-chip { font-size: 9px; font-family: 'Fira Code', monospace; padding: 1px 7px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.08); color: #64748B; background: rgba(0,0,0,0.25); cursor: pointer; transition: all .15s; }
+  .console-filter-chip:hover { color: #CBD5E1; }
+  .console-filter-chip.chip-active { color: #050814; background: var(--neon-gold); border-color: var(--neon-gold); font-weight: 700; }
 
   /* Mobile responsiveness */
   @media (max-width: 640px) {
     .hide-mobile { display: none !important; }
-    #registry-panel { top: 88px; height: calc(100vh - 88px); width: 100%; }
-    .browser-header { height: 48px !important; padding: 4px 10px !important; }
-    .status-bar { height: 24px !important; font-size: 8px !important; padding: 0 10px !important; }
-    #url-bar { font-size: 11px !important; }
-    .nav-btn { padding: 4px 6px !important; font-size: 10px !important; }
-    .proxy-toggle { font-size: 8px !important; padding: 2px 6px !important; }
     .workspace-grid { grid-template-columns: 1fr !important; }
     #view-tab-split { display: none !important; }
     #line-numbers { width: 28px; font-size: 10px; }
@@ -82,17 +108,11 @@
     .search-panel-mobile { flex-direction: column; gap: 6px; }
   }
 </style>
-  <!-- Google Programmable Search Engine (renders in top-level DOM, not the sandboxed
-       cross-origin iframe, so it isn't blocked by google.com's X-Frame-Options/CSP). -->
-  <script>
-    window.__gcse = { parsetags: 'explicit' };
-  </script>
-  <script async src="https://cse.google.com/cse.js?cx=231087484026d4c46"></script>
 </head>
 <body class="h-screen w-screen flex flex-col antialiased overflow-hidden">
 
   <!-- ============================================================ -->
-  <!-- TOP CHROME: brand + conspicuous workspace tabs               -->
+  <!-- TOP CHROME: brand               -->
   <!-- ============================================================ -->
   <div class="shrink-0 bg-[#0A0D14] border-b border-yellow-500/10 z-50 select-none">
     <div class="h-12 px-3 sm:px-4 flex items-center justify-between gap-3">
@@ -107,121 +127,12 @@
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block shadow-sm"></span> Ready
       </div>
     </div>
-    <div class="flex items-stretch px-2 gap-1 bg-black/20">
-      <button id="tab-btn-browser" onclick="switchWorkspace('browser')" class="ws-tab ws-tab-active flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide transition-all border-b-2">
-        <i class="fa-solid fa-globe"></i> <span>Browser</span>
-      </button>
-      <button id="tab-btn-sandbox" onclick="switchWorkspace('sandbox')" class="ws-tab flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wide transition-all border-b-2">
-        <i class="fa-solid fa-code"></i> <span>Sandbox</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- ============================================================ -->
-  <!-- BROWSER TAB VIEW                                              -->
-  <!-- ============================================================ -->
-  <div id="view-browser" class="flex-1 min-h-0 flex flex-col relative">
-
-    <header class="browser-header bg-[#0A0D14] border-b border-yellow-500/10 h-14 px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-4 z-30 shrink-0">
-      <div class="flex items-center gap-1 sm:gap-2 text-slate-500 shrink-0">
-        <button id="back-btn" disabled class="nav-btn hover:text-slate-200 disabled:opacity-20 disabled:pointer-events-none transition-colors p-1"><i class="fa-solid fa-arrow-left text-xs"></i></button>
-        <button id="forward-btn" disabled class="nav-btn hover:text-slate-200 disabled:opacity-20 disabled:pointer-events-none transition-colors p-1"><i class="fa-solid fa-arrow-right text-xs"></i></button>
-        <button id="refresh-btn" class="nav-btn hover:text-slate-200 transition-colors p-1"><i class="fa-solid fa-rotate-right text-xs"></i></button>
-        <button id="home-btn" class="nav-btn hover:text-slate-200 transition-colors p-1"><i class="fa-solid fa-house text-xs"></i></button>
-      </div>
-
-      <div class="flex-1 flex items-center gap-1 sm:gap-2 bg-[#0E111A] border border-white/5 rounded-md px-2 sm:px-3 py-1 focus-within:border-yellow-500/20 transition-all min-w-0">
-        <i class="fa-solid fa-shield-halved text-cyan-500 text-[10px] shrink-0" id="security-icon"></i>
-        <input type="text" id="url-bar" autocomplete="off" spellcheck="false" placeholder="Enter URL or search query"
-          class="w-full bg-transparent border-none outline-none text-[11px] sm:text-xs text-slate-300 placeholder-slate-600 font-mono tracking-wide min-w-0" />
-        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 border-l border-white/5 pl-1.5 sm:pl-2 ml-0.5">
-          <button id="bookmark-btn" class="text-slate-600 hover:text-yellow-400 p-0.5 transition-colors shrink-0"><i class="fa-regular fa-bookmark text-xs"></i></button>
-          <button id="proxy-toggle-btn" class="proxy-toggle text-[9px] sm:text-[10px] font-mono text-slate-500 hover:text-cyan-400 border border-white/5 hover:border-cyan-500/30 px-1.5 py-0.5 rounded transition-all shrink-0 whitespace-nowrap">
-            <i class="fa-solid fa-route text-[9px] mr-0.5"></i> PROXY_OFF
-          </button>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 shrink-0 select-none">
-        <button id="toggle-registry-btn" class="text-slate-400 hover:text-slate-200 bg-white/5 border border-white/5 hover:border-white/10 px-2 py-1 rounded text-xs transition-all flex items-center gap-1.5">
-          <i class="fa-solid fa-book-bookmark text-[10px]"></i> <span class="text-[10px] sm:text-[11px] font-medium hide-mobile">Registry</span>
-        </button>
-      </div>
-    </header>
-
-    <div class="status-bar bg-[#0B0E16] border-b border-white/5 h-8 px-4 flex items-center justify-between text-[10px] text-slate-500 font-mono select-none shrink-0">
-      <div class="flex items-center gap-2 truncate">
-        <span class="w-1.5 h-1.5 rounded-full bg-cyan-500 shrink-0"></span>
-        <span id="sandbox-runtime-desc" class="truncate">Environment: Standby Mode</span>
-      </div>
-      <div id="proxy-status-indicator" class="text-[9px] text-slate-600 tracking-wide uppercase shrink-0 hide-mobile">Mode: Native Iframe</div>
-    </div>
-
-    <div class="flex-1 relative min-h-0 bg-[#07090E] overflow-hidden">
-      <iframe id="sandbox-viewport" class="hidden" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
-
-      <div id="landing-hud" class="flex flex-col items-center justify-center p-6 bg-[#07090E] text-center overflow-y-auto z-10">
-        <div class="max-w-md w-full space-y-8">
-          <div class="space-y-3">
-            <div class="inline-flex p-3 rounded-md bg-yellow-500/5 border border-yellow-500/10 text-yellow-400/90 mb-1">
-              <i class="fa-solid fa-compass-drafting text-2xl"></i>
-            </div>
-            <h2 class="text-lg font-bold text-white tracking-tight">Hybrid Proxy Terminal</h2>
-            <p class="text-xs text-slate-400 leading-relaxed">Native iframe mode for most sites. Proxy-mode (via srcdoc) bypasses X-Frame-Options to load blocked sites.</p>
-          </div>
-          <p class="text-[10px] text-slate-500 font-mono">Use the address bar above to browse or search.</p>
-          <div class="space-y-2 text-left pt-2">
-            <span class="text-[10px] font-bold uppercase text-slate-500 font-mono tracking-wider block select-none">Quick Paths</span>
-            <button onclick="triggerDirectLoad('https://github.com')" class="w-full p-2.5 rounded bg-[#0F131C] border border-white/5 text-left transition-all hover:border-yellow-500/20 group">
-              <div class="text-xs font-semibold text-slate-300 group-hover:text-yellow-400 transition-colors flex items-center gap-1.5"><i class="fa-brands fa-github text-[10px] text-cyan-500"></i> GitHub</div>
-              <div class="text-[9px] text-slate-600 font-mono truncate mt-0.5">https://github.com</div>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Registry slide-out (bookmarks only) -->
-      <div id="registry-panel">
-        <div class="px-3 py-2 bg-black/20 border-b border-white/5 text-[10px] font-bold tracking-wider text-slate-500 uppercase flex items-center gap-1.5 select-none shrink-0">
-          <i class="fa-solid fa-network-wired text-yellow-500/70"></i> Registry
-        </div>
-        <div id="bookmarks-container" class="flex-1 overflow-y-auto p-2 space-y-1 custom-scrollbar"></div>
-      </div>
-    </div>
-
-    <!-- Dedicated Frame Console (collapsible) — intercepted frame communications ONLY -->
-    <div id="browser-console-panel" class="bg-[#0A0D14] border-t border-white/5 shrink-0 flex flex-col transition-all duration-300 h-8 sm:h-9">
-      <div onclick="toggleBrowserConsole()" class="px-3 py-1.5 flex justify-between items-center cursor-pointer select-none shrink-0">
-        <div class="flex items-center gap-2 sm:gap-3">
-          <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
-            <i class="fa-solid fa-satellite-dish text-cyan-400 text-xs"></i> <span class="hide-mobile">Frame Console</span>
-          </span>
-          <span class="text-[9px] bg-cyan-500/20 text-cyan-300 px-1.5 sm:px-2 py-0.5 rounded font-mono font-bold">
-            <span id="browser-log-count">0</span>
-          </span>
-          <button onclick="event.stopPropagation(); clearBrowserConsole()" class="text-[9px] text-slate-500 hover:text-white ml-1 px-1.5 py-0.5 rounded bg-black/20 border border-white/5 transition-colors">Clear</button>
-        </div>
-        <i class="fa-solid fa-chevron-up text-slate-500 text-[10px] transition-transform" id="browser-console-toggle-icon"></i>
-      </div>
-      <div id="browser-console-content" class="overflow-y-auto flex-1 custom-scrollbar p-2 hidden" style="max-height: 38vh;">
-        <div id="browser-console-logs" class="space-y-2 font-mono text-[10px] bg-black/10 rounded p-2">
-          <div class="text-slate-600 italic select-none">Awaiting intercepted frame communications...</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Signature-style modal removed (mock TON transaction flow) -->
-
-  <div id="toast-deck" class="fixed bottom-4 right-4 bg-[#0A0D14] border border-yellow-500/20 px-4 py-2.5 rounded shadow-2xl flex items-center gap-2.5 translate-y-20 opacity-0 pointer-events-none transition-all duration-200 z-50">
-    <i id="toast-deck-icon" class="fa-solid fa-circle-check text-yellow-400 text-xs"></i>
-    <span id="toast-deck-text" class="text-xs font-medium tracking-wide text-slate-300">Operation Logged</span>
   </div>
 
   <!-- ============================================================ -->
   <!-- SANDBOX TAB VIEW                                              -->
   <!-- ============================================================ -->
-  <div id="view-sandbox" class="flex-1 min-h-0 hidden flex-col">
+  <div id="view-sandbox" class="flex-1 min-h-0 flex flex-col">
 
     <header class="p-2 sm:p-3 glass border-b border-white/5 flex flex-wrap justify-between items-center gap-2 z-30 shrink-0 header-compact">
       <div class="flex items-center gap-2">
@@ -244,6 +155,10 @@
           <option value="counter">Counter</option>
           <option value="tailwind">Tailwind</option>
         </select>
+
+        <button onclick="runPreview()" title="Re-run preview (Ctrl+Enter)" class="toolbar-icon-btn w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 flex items-center justify-center text-emerald-300 text-xs">
+          <i class="fa-solid fa-play"></i>
+        </button>
 
         <button onclick="openSearch()" class="toolbar-icon-btn w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 flex items-center justify-center text-slate-300 text-xs">
           <i class="fa-solid fa-magnifying-glass text-[#00D2FF]"></i>
@@ -351,22 +266,31 @@
 
       </div>
 
-      <!-- Dedicated Sandbox Console — local sandboxed HTML script logs ONLY -->
-      <div id="panel-console" class="bg-[#080d20] border border-white/5 rounded-lg sm:rounded-xl overflow-hidden shadow-2xl flex flex-col transition-all duration-300 h-8 sm:h-10 shrink-0">
-        <div onclick="toggleConsole()" class="px-3 py-1.5 bg-[#0a1129] border-b border-white/5 flex justify-between items-center cursor-pointer select-none">
-          <div class="flex items-center gap-2 sm:gap-3">
-            <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
-              <i class="fa-solid fa-terminal text-emerald-400 text-xs"></i> <span class="hide-mobile">Sandbox Console</span>
+      <!-- Sandbox Console — strengthened: level filters, timestamps, error badge, line-jump, auto-follow -->
+      <div id="panel-console" class="bg-[#080d20] border border-white/5 rounded-lg sm:rounded-xl overflow-hidden shadow-2xl flex flex-col shrink-0" data-open="false">
+        <div id="console-header" onclick="toggleConsole()" onkeydown="handleConsoleKeydown(event)" role="button" tabindex="0" aria-expanded="false" aria-controls="console-content" class="px-3 py-1.5 bg-[#0a1129] border-b border-white/5 flex justify-between items-center cursor-pointer select-none gap-2">
+          <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+            <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center gap-1.5 shrink-0">
+              <i class="fa-solid fa-terminal text-emerald-400 text-xs"></i> <span>Console</span>
             </span>
-            <span class="text-[9px] bg-emerald-500/20 text-emerald-300 px-1.5 sm:px-2 py-0.5 rounded font-mono font-bold">
-              <span id="log-count">0</span>
-            </span>
-            <button onclick="event.stopPropagation(); clearConsole()" class="text-[9px] text-slate-500 hover:text-white ml-1 px-1.5 py-0.5 rounded bg-black/20 border border-white/5 transition-colors">Clear</button>
+            <span class="text-[9px] bg-emerald-500/20 text-emerald-300 px-1.5 sm:px-2 py-0.5 rounded font-mono font-bold"><span id="log-count">0</span></span>
+            <span id="err-count-badge" class="hidden text-[9px] bg-rose-500/20 text-rose-300 px-1.5 py-0.5 rounded font-mono font-bold"><span id="err-count">0</span> err</span>
+            <div class="hidden sm:flex items-center gap-1 ml-1" onclick="event.stopPropagation()">
+              <button class="console-filter-chip chip-active" data-chip="all" onclick="setConsoleFilter('all')">All</button>
+              <button class="console-filter-chip" data-chip="error" onclick="setConsoleFilter('error')">Err</button>
+              <button class="console-filter-chip" data-chip="warn" onclick="setConsoleFilter('warn')">Warn</button>
+              <button class="console-filter-chip" data-chip="info" onclick="setConsoleFilter('info')">Info</button>
+              <button class="console-filter-chip" data-chip="log" onclick="setConsoleFilter('log')">Log</button>
+            </div>
           </div>
-          <i class="fa-solid fa-chevron-down text-slate-500 text-[10px] transition-transform" id="console-toggle-icon"></i>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="follow-btn" onclick="event.stopPropagation(); toggleFollow()" title="Auto-scroll to newest entries" class="console-filter-chip chip-active">Follow</button>
+            <button onclick="event.stopPropagation(); clearConsole()" class="text-[9px] text-slate-500 hover:text-white px-1.5 py-0.5 rounded bg-black/20 border border-white/5 transition-colors">Clear</button>
+            <i class="fa-solid fa-chevron-down text-slate-500 text-[10px] transition-transform" id="console-toggle-icon"></i>
+          </div>
         </div>
-        <div id="console-content" class="overflow-y-auto flex-1 bg-black/30 p-2 hidden">
-          <div id="console-logs" class="space-y-1 font-mono text-[10px] sm:text-xs"></div>
+        <div id="console-content" class="overflow-y-auto flex-1 bg-black/30 p-2 hidden" aria-hidden="true">
+          <div id="console-logs" class="font-mono text-[10px] sm:text-xs"></div>
         </div>
       </div>
 
@@ -379,263 +303,6 @@
       <span id="toast-text" class="text-sm font-semibold">Done!</span>
     </div>
   </div>
-
-  <!-- ============================================================ -->
-  <!-- TAB SWITCHER                                                  -->
-  <!-- ============================================================ -->
-  <script>
-    function switchWorkspace(which) {
-      const isBrowser = which === 'browser';
-      const viewBrowser = document.getElementById('view-browser');
-      const viewSandbox = document.getElementById('view-sandbox');
-      viewBrowser.classList.toggle('hidden', !isBrowser);
-      viewBrowser.classList.toggle('flex', isBrowser);
-      viewSandbox.classList.toggle('hidden', isBrowser);
-      viewSandbox.classList.toggle('flex', !isBrowser);
-      document.getElementById('tab-btn-browser').classList.toggle('ws-tab-active', isBrowser);
-      document.getElementById('tab-btn-sandbox').classList.toggle('ws-tab-active', !isBrowser);
-    }
-  </script>
-
-  <!-- ============================================================ -->
-  <!-- BROWSER TAB LOGIC                                             -->
-  <!-- ============================================================ -->
-  <script>
-    // ==========================================================
-    // 1. HYBRID PROXY LOGIC (Bypasses X-Frame-Options)
-    // ==========================================================
-    let proxyMode = false;
-    const proxyToggleBtn = document.getElementById('proxy-toggle-btn');
-    const proxyStatusIndicator = document.getElementById('proxy-status-indicator');
-
-    proxyToggleBtn.addEventListener('click', () => {
-      proxyMode = !proxyMode;
-      proxyToggleBtn.innerHTML = proxyMode
-        ? `<i class="fa-solid fa-route text-[9px] mr-0.5"></i> PROXY_ON`
-        : `<i class="fa-solid fa-route text-[9px] mr-0.5"></i> PROXY_OFF`;
-      proxyToggleBtn.className = proxyMode
-        ? `proxy-toggle text-[9px] sm:text-[10px] font-mono text-cyan-400 border border-cyan-500/30 px-1.5 py-0.5 rounded transition-all shrink-0 whitespace-nowrap`
-        : `proxy-toggle text-[9px] sm:text-[10px] font-mono text-slate-500 hover:text-cyan-400 border border-white/5 hover:border-cyan-500/30 px-1.5 py-0.5 rounded transition-all shrink-0 whitespace-nowrap`;
-      proxyStatusIndicator.textContent = `Mode: ${proxyMode ? 'SRCDOC Proxy' : 'Native Iframe'}`;
-
-      if (sandboxViewport.src && !sandboxViewport.src.includes('about:blank')) {
-        executeManifestLoad(sandboxViewport.src);
-      }
-      triggerToastBanner(`Switched to ${proxyMode ? 'Proxy' : 'Native'} mode`, 'rotate');
-    });
-
-    async function loadViaProxy(url) {
-      logFrameConsole("proxy_route", `Fetching via CORS proxy: ${url}`);
-      const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
-
-      try {
-        const res = await fetch(proxyUrl);
-        if (!res.ok) throw new Error(`Proxy HTTP ${res.status}`);
-        let html = await res.text();
-
-        if (html.includes('reCAPTCHA') || html.includes('unusual traffic') || html.includes('ERROR for site owner')) {
-          logFrameConsole("proxy_blocked", "Target site blocked proxy request (Cloudflare/Captcha).");
-          sandboxViewport.srcdoc = `
-            <html><body style="font-family:sans-serif;background:#0F131C;color:white;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;flex-direction:column;gap:20px;text-align:center;padding:20px;">
-              <i class="fa-solid fa-shield-halved" style="font-size:4rem;color:#e94560;"></i>
-              <h2 style="color:#e94560;margin:0;">Proxy Request Blocked</h2>
-              <p style="color:#94A3B8;max-width:400px;">The proxy server (AllOrigins) was blocked by the target site's security (Cloudflare/reCAPTCHA).</p>
-              <button onclick="window.open('${url}', '_blank')" style="background:#FFD700;color:#0F131C;border:none;padding:12px 24px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:16px;box-shadow:0 0 10px rgba(255,215,0,0.2);">OPEN IN NEW TAB</button>
-            </body></html>
-          `;
-          sandboxRuntimeDesc.textContent = `[PROXY] Blocked by ${url.substring(0,30)}...`;
-          return;
-        }
-
-        // Real console/error relay bridge — forwards messages from the proxied frame
-        // to the Frame Console (replaces the old mock TON provider injection).
-        const injectionScript = `
-        <script>
-        (function(){
-          function relay(method, args){
-            try {
-              window.parent.postMessage({ __neon_frame_log: true, method: method, args: args.map(function(a){ return typeof a === 'object' ? JSON.stringify(a) : String(a); }) }, '*');
-            } catch(e) {}
-          }
-          ['log','warn','error','info'].forEach(function(m){
-            var orig = console[m];
-            console[m] = function(){ relay(m, Array.prototype.slice.call(arguments)); orig.apply(console, arguments); };
-          });
-          window.addEventListener('error', function(e){ relay('error', ['Uncaught: ' + e.message + ' (line ' + e.lineno + ')']); });
-          window.addEventListener('unhandledrejection', function(e){ relay('error', ['Unhandled rejection: ' + e.reason]); });
-        })();
-        <\/script>`;
-
-        if (html.includes('</body>')) html = html.replace('</body>', injectionScript + '</body>');
-        else html += injectionScript;
-
-        sandboxViewport.src = 'about:blank';
-        sandboxViewport.srcdoc = html;
-        sandboxViewport.classList.remove('hidden');
-        sandboxRuntimeDesc.textContent = `[PROXY] ${url.substring(0, 40)}...`;
-        securityIcon.className = "fa-solid fa-shield-halved text-amber-500 text-[10px]";
-        logFrameConsole("proxy_success", "Rendered via srcdoc bypass");
-      } catch (e) {
-        logFrameConsole("proxy_failed", `CORS proxy error: ${e.message}`);
-        triggerToastBanner("Proxy fetch failed. Fallback to standard iframe.", "xmark text-rose-500");
-        sandboxViewport.srcdoc = '';
-        sandboxViewport.src = url;
-      }
-    }
-
-    // ==========================================================
-    // 2. SMART DISPATCH ENGINE (Native vs. Proxy)
-    // ==========================================================
-    const urlBar = document.getElementById('url-bar');
-    const sandboxViewport = document.getElementById('sandbox-viewport');
-    const landingHud = document.getElementById('landing-hud');
-    const securityIcon = document.getElementById('security-icon');
-    const sandboxRuntimeDesc = document.getElementById('sandbox-runtime-desc');
-    const frameConsoleLogs = document.getElementById('browser-console-logs');
-    const browserLogCountEl = document.getElementById('browser-log-count');
-    let browserLogCounter = 0;
-
-    let historyRecords = [];
-    let forwardRecords = [];
-    let directoryMappings = JSON.parse(localStorage.getItem('neon_nexus_directory')) || [
-      { name: "GitHub", url: "https://github.com" },
-      { name: "Wikipedia", url: "https://wikipedia.org" }
-    ];
-
-    const backBtn = document.getElementById('back-btn');
-    const forwardBtn = document.getElementById('forward-btn');
-    const refreshBtn = document.getElementById('refresh-btn');
-    const homeBtn = document.getElementById('home-btn');
-    const bookmarkBtn = document.getElementById('bookmark-btn');
-    const toggleRegistryBtn = document.getElementById('toggle-registry-btn');
-    const registryPanel = document.getElementById('registry-panel');
-
-    function executeManifestLoad(input) {
-      let sanitized = input.trim();
-      if (!sanitized) return;
-      const looksLikeUrl = /^https?:\/\//i.test(sanitized) || (sanitized.includes('.') && !sanitized.includes(' '));
-      if (!looksLikeUrl) {
-        // Plain query, general web search. Google's CSE can no longer search the
-        // entire web for new engines (deprecated Jan 2026, capped at 50 explicit
-        // domains) so it can't serve this. DuckDuckGo's HTML-only endpoint has no
-        // JS/captcha wall and isn't framed-blocked the way google.com/search is,
-        // so it rides the existing native-iframe -> proxy fallback pipeline.
-        sanitized = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(sanitized)}`;
-        dispatchSandboxFrame(sanitized);
-        return;
-      }
-      if (!/^https?:\/\//i.test(sanitized)) sanitized = `https://${sanitized}`;
-      dispatchSandboxFrame(sanitized);
-    }
-
-    function dispatchSandboxFrame(destinationUrl, bypassHistorySync = false) {
-      sandboxRuntimeDesc.textContent = "Connecting Gateway...";
-
-      if (!bypassHistorySync && sandboxViewport.src && sandboxViewport.src !== 'about:blank' && sandboxViewport.src !== window.location.href) {
-        historyRecords.push(sandboxViewport.src);
-        forwardRecords = [];
-      }
-
-      urlBar.value = destinationUrl;
-      landingHud.classList.add('pointer-events-none', 'opacity-0');
-      setTimeout(() => { landingHud.classList.add('hidden'); }, 200);
-
-      sandboxViewport.classList.remove('hidden');
-      sandboxViewport.srcdoc = '';
-
-      if (proxyMode) {
-        loadViaProxy(destinationUrl);
-      } else {
-        sandboxViewport.src = destinationUrl;
-        securityIcon.className = destinationUrl.startsWith('https://') ? "fa-solid fa-shield-halved text-cyan-500 text-[10px]" : "fa-solid fa-triangle-exclamation text-amber-500 text-[10px]";
-        sandboxRuntimeDesc.textContent = `Running Native: [${destinationUrl.substring(0, 30)}...]`;
-
-        setTimeout(() => {
-          if (sandboxViewport.src === destinationUrl && !sandboxViewport.contentWindow?.location?.href) {
-            logFrameConsole("iframe_blocked", `${destinationUrl} rejected embedding. Switching to Proxy mode...`);
-            triggerToastBanner("X-Frame-Options blocked. Switching to Proxy.", "exclamation text-amber-500");
-            if (!proxyMode) proxyToggleBtn.click();
-            else loadViaProxy(destinationUrl);
-          }
-        }, 3000);
-      }
-
-      refreshNavigationActionStates();
-      syncDirectoryPinIndicator(destinationUrl);
-    }
-
-    // ==========================================================
-    // 3. FRAME MESSAGE INTERCEPTOR — real relay, not mock
-    // ==========================================================
-    window.addEventListener('message', (event) => {
-      const data = event.data;
-      if (!data || typeof data !== 'object') return;
-      if (data.__neon_frame_log) {
-        logFrameConsole(data.method || 'log', (data.args || []).join(' '));
-      }
-    });
-
-    // ==========================================================
-    // 4. CORE APP (Frame Console, Registry, Nav)
-    // ==========================================================
-    function logFrameConsole(eventLabel, descriptionString) {
-      if (frameConsoleLogs.querySelector('div.italic')) frameConsoleLogs.innerHTML = '';
-      const recordLogNode = document.createElement('div');
-      recordLogNode.className = "py-1.5 border-b border-white/5 space-y-0.5 last:border-none";
-      const l = String(eventLabel).toLowerCase();
-      let structuralLabelColor = "text-cyan-500";
-      if (l.includes('error') || l.includes('blocked') || l.includes('failed')) structuralLabelColor = "text-rose-500";
-      else if (l.includes('warn')) structuralLabelColor = "text-yellow-500";
-      else if (l.includes('success') || l === 'init') structuralLabelColor = "text-emerald-500 font-bold";
-      recordLogNode.innerHTML = `<div class="flex items-center justify-between"><span class="${structuralLabelColor} text-[9px] uppercase font-bold">[${eventLabel}]</span><span class="text-slate-600 text-[8px] font-mono">${new Date().toLocaleTimeString()}</span></div><div class="text-slate-400 break-all leading-tight text-[10px] font-mono">${descriptionString}</div>`;
-      frameConsoleLogs.insertBefore(recordLogNode, frameConsoleLogs.firstChild);
-      browserLogCounter++;
-      browserLogCountEl.textContent = browserLogCounter;
-    }
-
-    function toggleBrowserConsole() {
-      const panel = document.getElementById('browser-console-panel');
-      const content = document.getElementById('browser-console-content');
-      const icon = document.getElementById('browser-console-toggle-icon');
-      const isOpen = !content.classList.contains('hidden');
-      content.classList.toggle('hidden', isOpen);
-      panel.classList.toggle('h-8', isOpen); panel.classList.toggle('sm:h-9', isOpen);
-      panel.classList.toggle('h-auto', !isOpen); panel.classList.toggle('sm:h-auto', !isOpen);
-      icon.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
-    }
-
-    function clearBrowserConsole() {
-      frameConsoleLogs.innerHTML = `<div class="text-slate-600 italic select-none">Console cleared...</div>`;
-      browserLogCounter = 0;
-      browserLogCountEl.textContent = '0';
-    }
-
-    function parseHistoryBackward() { if (historyRecords.length > 0) { forwardRecords.push(sandboxViewport.src); dispatchSandboxFrame(historyRecords.pop(), true); } }
-    function parseHistoryForward() { if (forwardRecords.length > 0) { historyRecords.push(sandboxViewport.src); dispatchSandboxFrame(forwardRecords.pop(), true); } }
-    function reloadActiveModule() { if (sandboxViewport.src && sandboxViewport.src !== 'about:blank') { const preserved = sandboxViewport.src; sandboxViewport.src = 'about:blank'; setTimeout(() => { dispatchSandboxFrame(preserved); }, 50); } }
-    function revertToLandingHud() { sandboxViewport.src = 'about:blank'; sandboxViewport.classList.add('hidden'); urlBar.value = ''; landingHud.classList.remove('hidden', 'pointer-events-none', 'opacity-0'); sandboxRuntimeDesc.textContent = "Environment: Standby Mode"; refreshNavigationActionStates(); }
-    function refreshNavigationActionStates() { backBtn.disabled = historyRecords.length === 0; forwardBtn.disabled = forwardRecords.length === 0; }
-
-    function syncDirectoryPinIndicator(targetPathUrl) { bookmarkBtn.innerHTML = directoryMappings.some(m => m.url === targetPathUrl) ? `<i class="fa-solid fa-bookmark text-xs text-yellow-400"></i>` : `<i class="fa-regular fa-bookmark text-xs"></i>`; }
-    function evaluateDirectoryPinning() { const currentRoute = sandboxViewport.src; if (!currentRoute || currentRoute === 'about:blank') return; const idx = directoryMappings.findIndex(m => m.url === currentRoute); idx === -1 ? directoryMappings.push({ name: urlBar.value.replace(/^https?:\/\/(www\.)?/, ''), url: currentRoute }) : directoryMappings.splice(idx, 1); localStorage.setItem('neon_nexus_directory', JSON.stringify(directoryMappings)); syncDirectoryMappings(); syncDirectoryPinIndicator(currentRoute); }
-    function syncDirectoryMappings() { const target = document.getElementById('bookmarks-container'); if (directoryMappings.length === 0) return target.innerHTML = `<div class="p-3 text-slate-600 italic text-center text-xs select-none">Empty</div>`; target.innerHTML = directoryMappings.map(e => `<div class="flex items-center justify-between p-2 rounded bg-[#0B0E15] hover:bg-[#121622] group transition-all"><button onclick="triggerDirectLoad('${e.url}')" class="flex-1 text-left font-medium text-slate-400 group-hover:text-yellow-400 truncate mr-2 font-mono text-[11px]"><i class="fa-solid fa-link text-cyan-600 mr-1.5 text-[9px]"></i>${e.name}</button><button onclick="popDirectoryEntry('${e.url}')" class="text-slate-600 hover:text-rose-400 opacity-0 group-hover:opacity-100 transition-opacity p-0.5"><i class="fa-solid fa-xmark text-[10px]"></i></button></div>`).join(''); }
-    function popDirectoryEntry(url) { directoryMappings = directoryMappings.filter(m => m.url !== url); localStorage.setItem('neon_nexus_directory', JSON.stringify(directoryMappings)); syncDirectoryMappings(); syncDirectoryPinIndicator(sandboxViewport.src); }
-    function triggerDirectLoad(url) { dispatchSandboxFrame(url); }
-    function triggerToastBanner(text, icon) { const box = document.getElementById('toast-deck'); document.getElementById('toast-deck-icon').className = `fa-solid fa-${icon}`; document.getElementById('toast-deck-text').innerText = text; box.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none'); clearTimeout(window.globalDeckTimerToken); window.globalDeckTimerToken = setTimeout(() => { box.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none'); }, 2500); }
-
-    // Bootstrap
-    window.addEventListener('DOMContentLoaded', () => {
-      syncDirectoryMappings();
-      urlBar.addEventListener('keypress', (e) => { if (e.key === 'Enter') executeManifestLoad(urlBar.value); });
-      backBtn.addEventListener('click', parseHistoryBackward);
-      forwardBtn.addEventListener('click', parseHistoryForward);
-      refreshBtn.addEventListener('click', reloadActiveModule);
-      homeBtn.addEventListener('click', revertToLandingHud);
-      bookmarkBtn.addEventListener('click', evaluateDirectoryPinning);
-      toggleRegistryBtn.addEventListener('click', () => registryPanel.classList.toggle('open'));
-      logFrameConsole("init", "Hybrid proxy browser booted successfully.");
-    });
-  </script>
 
   <!-- ============================================================ -->
   <!-- SANDBOX TAB LOGIC                                             -->
@@ -694,8 +361,18 @@
       editor.addEventListener('input', handleEditorInput);
       editor.addEventListener('scroll', syncScroll);
       updateLineNumbers();
+      setConsoleOpen(false);
       setTimeout(() => triggerPreviewUpdate(), 150);
       if (window.innerWidth < 768) document.getElementById('view-tab-split').style.display = 'none';
+
+      // Keyboard shortcuts: Ctrl/Cmd+Enter run, Ctrl/Cmd+S download, Ctrl/Cmd+F find
+      window.addEventListener('keydown', (e) => {
+        const mod = e.ctrlKey || e.metaKey;
+        if (!mod) return;
+        if (e.key === 'Enter') { e.preventDefault(); runPreview(); }
+        else if (e.key.toLowerCase() === 's') { e.preventDefault(); downloadCode(); }
+        else if (e.key.toLowerCase() === 'f') { e.preventDefault(); openSearch(); document.getElementById('search-find').focus(); }
+      });
     });
 
     // --- Editor Handling ---
@@ -720,60 +397,197 @@
       showToast('Workspace reset', 'eraser');
     }
 
-    // --- Preview (Deep Error & Console Sensitivity) ---
-    function triggerPreviewUpdate() {
-      const code = editor.value.trim();
-      if (!code) return;
-      previewStatus.textContent = 'Rendering...';
-      const sandbox = jsToggle.checked ? 'allow-scripts allow-same-origin' : 'allow-same-origin';
-      previewFrame.setAttribute('sandbox', sandbox);
+    // --- Preview pipeline: console bridge injection + render timing + line mapping ---
+    let __bridgeLineCount = 0;   // lines the injected bridge occupies (for error->editor line mapping)
+    let __bridgeInsertLine = -1; // 0-indexed line of the <head> tag the bridge was injected after (-1 = prepended at top)
+    let __renderTimer = null;
 
-      let interceptedCode = code;
-      const interceptorScript = `
-        <!-- interceptor -->
-        <script>
-          window.onerror = function(message, source, lineno, colno, error) {
-              parent.postMessage({ type: 'console', method: 'error', args: ['\u26a0 Syntax/Global Error: ' + message + ' (Line ' + lineno + ')'] }, '*');
-              return false;
-          };
-          window.addEventListener('unhandledrejection', function(e) {
-              parent.postMessage({ type: 'console', method: 'error', args: ['\u26a0 Unhandled Promise Rejection: ' + e.reason] }, '*');
-          });
-
-          const origLog = console.log;
-          const origError = console.error;
-          const origWarn = console.warn;
-          const origInfo = console.info;
-
-          console.log = function(...args) { origLog.apply(console, args); parent.postMessage({ type: 'console', method: 'log', args: args.map(a => String(a)) }, '*'); };
-          console.error = function(...args) { origError.apply(console, args); parent.postMessage({ type: 'console', method: 'error', args: args.map(a => String(a)) }, '*'); };
-          console.warn = function(...args) { origWarn.apply(console, args); parent.postMessage({ type: 'console', method: 'warn', args: args.map(a => String(a)) }, '*'); };
-          console.info = function(...args) { origInfo.apply(console, args); parent.postMessage({ type: 'console', method: 'log', args: ['[Info] ' + args.map(a => String(a)).join(' ')] }, '*'); };
-        <\/script>
-      `;
-      if (interceptedCode.includes('</body>')) {
-        interceptedCode = interceptedCode.replace('</body>', interceptorScript + '</body>');
-      } else {
-        interceptedCode += interceptorScript;
+    // Injected into every srcdoc render BEFORE any user script, so it wins the
+    // console/error hooks. Relays console output, uncaught errors (with stack +
+    // line/col), unhandled promise rejections, failed resource loads
+    // (script/img/link), and fetch/XHR failures back to the parent.
+    const PREVIEW_BRIDGE = `<script>
+    (function(){
+      var MAX_STR = 4000;
+      function ser(v){
+        if (v === null) return 'null';
+        if (v === undefined) return 'undefined';
+        var t = typeof v;
+        if (t === 'string') return v;
+        if (t === 'number' || t === 'boolean' || t === 'bigint' || t === 'symbol') return String(v);
+        if (t === 'function') return '\\u0192 ' + (v.name || 'anonymous') + '()';
+        if (v instanceof Error) return v.name + ': ' + v.message + (v.stack ? '\\n' + v.stack : '');
+        var seen = [];
+        try {
+          var out = JSON.stringify(v, function(k, val){
+            if (typeof val === 'bigint') return val.toString() + 'n';
+            if (typeof val === 'function') return '\\u0192 ' + (val.name || 'anonymous') + '()';
+            if (val instanceof Error) return val.name + ': ' + val.message;
+            if (val && typeof val === 'object') {
+              if (seen.indexOf(val) !== -1) return '[Circular]';
+              seen.push(val);
+            }
+            return val;
+          }, 2);
+          return (out && out.length > MAX_STR) ? out.slice(0, MAX_STR) + '\\n\\u2026 [truncated ' + (out.length - MAX_STR) + ' chars]' : out;
+        } catch (e) { try { return String(v); } catch (_) { return '[Unserializable]'; } }
       }
-
-      requestAnimationFrame(() => {
-        previewFrame.srcdoc = interceptedCode;
-        previewFrame.onload = () => {
-          try {
-            const win = previewFrame.contentWindow;
-            if (win) previewStatus.textContent = 'Live ✓';
-          } catch (e) {
-            previewStatus.textContent = 'Rendered (blocked)';
-          }
+      function send(method, args, meta){
+        try {
+          var out = [];
+          for (var i = 0; i < args.length; i++) out.push(ser(args[i]));
+          parent.postMessage({ __stackfolio_console: true, method: method, args: out, meta: meta || null, ts: Date.now() }, '*');
+        } catch (e) {}
+      }
+      ['log', 'info', 'warn', 'error', 'debug'].forEach(function(m){
+        var orig = console[m];
+        console[m] = function(){
+          send(m, Array.prototype.slice.call(arguments));
+          if (orig) orig.apply(console, arguments);
         };
       });
+      var origAssert = console.assert;
+      console.assert = function(cond){
+        if (!cond) {
+          var rest = Array.prototype.slice.call(arguments, 1);
+          send('error', ['Assertion failed:'].concat(rest.length ? rest : ['(no message)']));
+        }
+        if (origAssert) origAssert.apply(console, arguments);
+      };
+      window.addEventListener('error', function(e){
+        // Resource load failures (img/script/link) only surface in capture phase.
+        if (e && e.target && e.target !== window) {
+          var tag = (e.target.tagName || 'resource').toLowerCase();
+          var src = e.target.src || e.target.href || '(inline)';
+          send('error', ['Resource failed to load <' + tag + '> ' + src]);
+          return true;
+        }
+        var msg = 'Uncaught ' + (e.message || 'Script error');
+        if (e.lineno) msg += '  @ line ' + e.lineno + (e.colno ? ':' + e.colno : '');
+        if (e.error && e.error.stack) msg += '\\n' + e.error.stack;
+        send('error', [msg], { lineno: e.lineno || 0, colno: e.colno || 0 });
+      }, true);
+      window.addEventListener('unhandledrejection', function(e){
+        send('error', ['Unhandled Promise Rejection: ' + ser(e.reason)]);
+      });
+      if (window.fetch) {
+        var _fetch = window.fetch;
+        window.fetch = function(){
+          var arg0 = arguments[0];
+          var url = (typeof arg0 === 'string') ? arg0 : (arg0 && arg0.url) || '(unknown url)';
+          var t0 = Date.now();
+          return _fetch.apply(this, arguments).then(function(res){
+            if (!res.ok) send('warn', ['fetch ' + url + ' \\u2192 HTTP ' + res.status + (res.statusText ? ' ' + res.statusText : '') + ' (' + (Date.now() - t0) + 'ms)']);
+            return res;
+          }, function(err){
+            send('error', ['fetch ' + url + ' failed: ' + (err && err.message ? err.message : ser(err))]);
+            throw err;
+          });
+        };
+      }
+      if (window.XMLHttpRequest) {
+        var _open = XMLHttpRequest.prototype.open;
+        var _send = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.open = function(method, url){ this.__sb = { m: method, u: url }; return _open.apply(this, arguments); };
+        XMLHttpRequest.prototype.send = function(){
+          var meta = this.__sb;
+          if (meta) {
+            this.addEventListener('load', function(){ if (this.status >= 400) send('warn', ['XHR ' + meta.m + ' ' + meta.u + ' \\u2192 HTTP ' + this.status]); });
+            this.addEventListener('error', function(){ send('error', ['XHR ' + meta.m + ' ' + meta.u + ' failed (network error / CORS)']); });
+            this.addEventListener('timeout', function(){ send('error', ['XHR ' + meta.m + ' ' + meta.u + ' timed out']); });
+          }
+          return _send.apply(this, arguments);
+        };
+      }
+    })();
+    <\/script>`;
+
+    function triggerPreviewUpdate() {
+      const code = editor.value;
+      if (!code.trim()) { previewStatus.textContent = 'Empty document'; return; }
+      previewStatus.textContent = 'Rendering\u2026';
+      previewFrame.setAttribute('sandbox', jsToggle.checked ? 'allow-scripts allow-same-origin' : 'allow-same-origin');
+
+      // Inject the bridge as early as possible so it beats user scripts to the
+      // console/error hooks — right after <head> if one exists, else prepend.
+      __bridgeLineCount = PREVIEW_BRIDGE.split('\n').length;
+      let injected;
+      const headMatch = /<head[^>]*>/i.exec(code);
+      if (headMatch) {
+        const insertAt = headMatch.index + headMatch[0].length;
+        __bridgeInsertLine = code.slice(0, insertAt).split('\n').length - 1;
+        injected = code.slice(0, insertAt) + '\n' + PREVIEW_BRIDGE + '\n' + code.slice(insertAt);
+      } else {
+        __bridgeInsertLine = -1;
+        injected = PREVIEW_BRIDGE + '\n' + code;
+      }
+
+      // Assign onload BEFORE srcdoc — srcdoc can fire load fast enough that a
+      // handler attached afterwards never runs, leaving the status stuck.
+      clearTimeout(__renderTimer);
+      const t0 = performance.now();
+      previewFrame.onload = () => { previewStatus.textContent = 'Live \u2713 ' + Math.round(performance.now() - t0) + 'ms'; };
+      __renderTimer = setTimeout(() => { previewFrame.srcdoc = injected; }, 30);
     }
 
-    // --- Listen for Error/Console messages from the sandboxed preview iframe ---
+    // Manual re-render (Run button / Ctrl+Enter): clears stale logs first, then
+    // runs the static sanity checks that debounced renders deliberately skip
+    // (they'd spam mid-keystroke warnings about tags you haven't closed yet).
+    function runPreview() {
+      if (!editor.value.trim()) { showToast('Editor is empty', 'triangle-exclamation'); return; }
+      clearConsole();
+      triggerPreviewUpdate();
+      runStaticChecks(editor.value);
+      showToast('Preview re-rendered', 'play');
+    }
+
+    function runStaticChecks(code) {
+      const checks = [];
+      if (!/^\s*<!doctype\s+html/i.test(code)) checks.push(['warn', 'Missing <!DOCTYPE html> — page renders in quirks mode']);
+      if (!/<head[\s>]/i.test(code)) checks.push(['info', 'No <head> section found — bridge was prepended at document top']);
+      if (!/<title[\s>]/i.test(code)) checks.push(['info', 'No <title> element — browser tab will show a blank title']);
+      const count = (re) => (code.match(re) || []).length;
+      const ob = count(/<body[\s>]/gi), cb = count(/<\/body>/gi);
+      if (ob !== cb) checks.push(['warn', '<body> tag mismatch: ' + ob + ' open vs ' + cb + ' close']);
+      const oh = count(/<html[\s>]/gi), ch = count(/<\/html>/gi);
+      if (oh !== ch) checks.push(['warn', '<html> tag mismatch: ' + oh + ' open vs ' + ch + ' close']);
+      if (/console\.lgo\(/.test(code)) checks.push(['error', 'Typo: "console.lgo" is not a function — did you mean console.log?']);
+      checks.forEach(([level, msg]) => addLog(level, [msg]));
+    }
+
+    // Map an error line number from inside the srcdoc back to the editor's line
+    // numbering by subtracting the bridge's line footprint.
+    function mapFrameLine(lineno) {
+      if (!lineno || lineno < 1) return null;
+      let mapped;
+      if (__bridgeInsertLine === -1) {
+        mapped = lineno - __bridgeLineCount;
+      } else {
+        const headLine1 = __bridgeInsertLine + 1; // 1-indexed line containing the <head> tag
+        mapped = lineno > headLine1 ? lineno - (__bridgeLineCount + 1) : lineno;
+      }
+      return mapped >= 1 ? mapped : null;
+    }
+
+    // Click an error's line badge to jump the editor straight to that line.
+    function jumpToEditorLine(line) {
+      const lines = editor.value.split('\n');
+      if (!line || line < 1 || line > lines.length) return;
+      let start = 0;
+      for (let i = 0; i < line - 1; i++) start += lines[i].length + 1;
+      const isMobile = window.innerWidth < 768;
+      if (document.getElementById('panel-editor').classList.contains('hidden')) setWorkspaceView(isMobile ? 'editor' : 'split');
+      editor.focus();
+      editor.setSelectionRange(start, start + lines[line - 1].length);
+      editor.scrollTop = Math.max(0, (line - 5) * 20.8);
+      syncScroll();
+    }
+
+    // --- Listen for console bridge messages from the sandboxed preview iframe ---
     window.addEventListener('message', (e) => {
-      if (e.data && e.data.type === 'console') {
-        addLog(e.data.method, e.data.args);
+      const d = e.data;
+      if (d && d.__stackfolio_console === true) {
+        addLog(d.method || 'log', d.args || [], d.meta || null, d.ts);
       }
     });
 
@@ -794,32 +608,94 @@
       if (mode === 'preview' || mode === 'split') triggerPreviewUpdate();
     }
 
-    // --- Sandbox Console ---
-    function addLog(type, args) {
-      const div = document.createElement('div');
-      div.className = type === 'error' ? 'text-red-400' : type === 'warn' ? 'text-yellow-400' : 'text-green-400';
-      div.textContent = `[${type}] ${args.map(a => typeof a === 'object' ? JSON.stringify(a) : a).join(' ')}`;
-      consoleLogs.appendChild(div);
+    // --- Sandbox Console (strengthened: filters, timestamps, error badge, follow, pruning) ---
+    const MAX_LOG_ENTRIES = 500;
+    let consoleFilter = 'all';
+    let followEnabled = true;
+    let errorCount = 0;
+
+    function escHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+    function addLog(type, args, meta, ts) {
+      const level = (type === 'error' || type === 'warn' || type === 'info') ? type : 'log';
+      const time = new Date(ts || Date.now());
+      const pad = (n) => String(n).padStart(2, '0');
+      const stamp = pad(time.getHours()) + ':' + pad(time.getMinutes()) + ':' + pad(time.getSeconds());
+      const text = (args && args.length ? args : ['(empty)']).map(a => typeof a === 'object' ? JSON.stringify(a, null, 2) : String(a)).join(' ');
+
+      const mapped = meta && meta.lineno ? mapFrameLine(meta.lineno) : null;
+      const entry = document.createElement('div');
+      entry.className = 'console-entry';
+      entry.dataset.level = level;
+      entry.innerHTML =
+        '<span class="console-ts">' + stamp + '</span>' +
+        '<span class="console-badge console-badge-' + level + '">' + level.toUpperCase().slice(0, 3) + '</span>' +
+        '<span class="console-msg console-msg-' + level + '">' + escHtml(text) + '</span>' +
+        (mapped ? '<button class="console-jump" onclick="jumpToEditorLine(' + mapped + ')" title="Jump to editor line ' + mapped + '">L' + mapped + '</button>' : '');
+
+      consoleLogs.appendChild(entry);
       logCounter++;
       logCount.textContent = logCounter;
-      consoleLogs.parentElement.scrollTop = consoleLogs.parentElement.scrollHeight;
+
+      if (level === 'error') {
+        errorCount++;
+        const badge = document.getElementById('err-count-badge');
+        if (badge) { badge.classList.remove('hidden'); document.getElementById('err-count').textContent = errorCount; }
+        // Errors update the badge but must never force the console open.
+      }
+
+      // Prune oldest entries so a chatty loop can't exhaust memory.
+      while (consoleLogs.children.length > MAX_LOG_ENTRIES) consoleLogs.removeChild(consoleLogs.firstChild);
+
+      if (consoleFilter !== 'all' && level !== consoleFilter) entry.classList.add('hidden');
+      if (followEnabled) consoleLogs.parentElement.scrollTop = consoleLogs.parentElement.scrollHeight;
     }
 
     function clearConsole() {
       consoleLogs.innerHTML = '';
       logCounter = 0;
+      errorCount = 0;
       logCount.textContent = '0';
+      const badge = document.getElementById('err-count-badge');
+      if (badge) badge.classList.add('hidden');
     }
 
-    function toggleConsole() {
+    function setConsoleFilter(level) {
+      consoleFilter = level;
+      document.querySelectorAll('[data-chip]').forEach(chip => chip.classList.toggle('chip-active', chip.dataset.chip === level));
+      [...consoleLogs.children].forEach(entry => {
+        entry.classList.toggle('hidden', level !== 'all' && entry.dataset.level !== level);
+      });
+      if (followEnabled) consoleLogs.parentElement.scrollTop = consoleLogs.parentElement.scrollHeight;
+    }
+
+    function toggleFollow() {
+      followEnabled = !followEnabled;
+      const btn = document.getElementById('follow-btn');
+      if (btn) btn.classList.toggle('chip-active', followEnabled);
+    }
+
+    function setConsoleOpen(open) {
       const panel = document.getElementById('panel-console');
+      const header = document.getElementById('console-header');
       const content = document.getElementById('console-content');
       const icon = document.getElementById('console-toggle-icon');
-      consoleIsOpen = !consoleIsOpen;
-      panel.classList.toggle('h-8', !consoleIsOpen); panel.classList.toggle('sm:h-10', !consoleIsOpen);
-      panel.classList.toggle('h-auto', consoleIsOpen); panel.classList.toggle('sm:h-auto', consoleIsOpen);
+      consoleIsOpen = Boolean(open);
+      panel.classList.toggle('console-is-open', consoleIsOpen);
+      panel.dataset.open = String(consoleIsOpen);
       content.classList.toggle('hidden', !consoleIsOpen);
-      icon.style.transform = consoleIsOpen ? 'rotate(0deg)' : 'rotate(-180deg)';
+      content.setAttribute('aria-hidden', String(!consoleIsOpen));
+      header.setAttribute('aria-expanded', String(consoleIsOpen));
+      icon.style.transform = consoleIsOpen ? 'rotate(0deg)' : 'rotate(-90deg)';
+    }
+
+    function toggleConsole() { setConsoleOpen(!consoleIsOpen); }
+
+    function handleConsoleKeydown(event) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        toggleConsole();
+      }
     }
 
     // --- Search & Replace (robust: indexed matches, navigation, single + global) ---
@@ -991,5 +867,7 @@
       }
     });
   </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79"}' crossorigin="anonymous"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79"}' crossorigin="anonymous"></script>
 </body>
 </html>
