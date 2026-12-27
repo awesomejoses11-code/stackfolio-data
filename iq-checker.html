@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>IQ Checker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f6; --surface:#ffffff; --surface-2:#f6f8fb; --ink:#131a26; --muted:#5b6a7d;
+    --line:#d9e0ea; --accent:#4f46e5; --accent-ink:#ffffff; --accent-soft:#e7e5ff;
+    --lime:#65a30d; --lime-soft:#ecfccb; --amber:#b45309; --amber-soft:#fef3c7;
+    --red:#dc2626; --red-soft:#fee2e2; --green:#15803d; --green-soft:#dcfce7;
+    --shadow:0 18px 44px rgba(19,26,38,.10), 0 2px 8px rgba(19,26,38,.06);
+    --grid-line:rgba(79,70,229,.07);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1018; --surface:#141c29; --surface-2:#1a2434; --ink:#eef2f8; --muted:#9fb0c3;
+      --line:#2a3648; --accent:#818cf8; --accent-ink:#10131f; --accent-soft:#262b4d;
+      --lime:#a3e635; --lime-soft:#27351a; --amber:#fbbf24; --amber-soft:#3a2d10;
+      --red:#f87171; --red-soft:#3d1d1d; --green:#4ade80; --green-soft:#17351f;
+      --shadow:0 18px 44px rgba(0,0,0,.45), 0 2px 8px rgba(0,0,0,.35);
+      --grid-line:rgba(129,140,248,.08);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink); background:var(--bg);
+    font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
+    background-size:34px 34px;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;cursor:pointer;min-height:36px}
+  button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .wrap{max-width:880px;margin:0 auto;padding:22px 18px 56px}
+  .hidden{display:none!important}
+
+  /* ---------- start screen ---------- */
+  .hero{padding:26px 0 8px}
+  .hero h1{font-family:"Sora",sans-serif;font-size:clamp(2rem,6.4vw,3.4rem);line-height:1.05;margin:0 0 14px;letter-spacing:-.02em}
+  .hero h1 .hl{color:var(--accent)}
+  .hero p.lede{font-size:1.08rem;line-height:1.6;color:var(--muted);margin:0 0 26px;max-width:56ch}
+  .stat-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-width:118px;flex:1}
+  .stat b{display:block;font-family:"Sora",sans-serif;font-size:1.35rem;line-height:1.1}
+  .stat span{font-size:.82rem;color:var(--muted);font-weight:600}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:24px}
+  .card h2{font-family:"Sora",sans-serif;font-size:1.15rem;margin:0 0 16px}
+  .domains{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:24px}
+  .domain{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .domain .ic{width:34px;height:34px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin-bottom:9px}
+  .domain .ic svg{width:19px;height:19px}
+  .domain b{display:block;font-size:.95rem;margin-bottom:2px}
+  .domain span{font-size:.8rem;color:var(--muted);font-weight:600}
+  .mode-label{font-weight:800;font-size:.9rem;margin:0 0 10px}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+  .mode{border:2px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:14px;padding:14px;text-align:left;min-height:64px}
+  .mode b{display:block;font-size:1rem}
+  .mode span{font-size:.84rem;color:var(--muted);font-weight:600}
+  .mode[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .btn-primary{
+    display:flex;align-items:center;justify-content:center;gap:10px;width:100%;
+    background:var(--accent);color:var(--accent-ink);border:none;border-radius:14px;
+    padding:16px 22px;font-family:"Sora",sans-serif;font-weight:700;font-size:1.08rem;min-height:56px;
+  }
+  .btn-primary:active{transform:translateY(1px)}
+  .btn-ghost{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;
+    padding:11px 18px;font-weight:800;min-height:46px;
+  }
+  .btn-ghost:disabled{opacity:.45;cursor:not-allowed}
+  .fineprint{font-size:.84rem;color:var(--muted);line-height:1.55;margin:16px 2px 0}
+  .kbd-hint{font-size:.82rem;color:var(--muted);margin-top:12px}
+  kbd{font-family:"IBM Plex Mono",monospace;font-size:.78em;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px}
+
+  /* ---------- quiz screen ---------- */
+  .quiz-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .q-count{font-family:"Sora",sans-serif;font-weight:700;font-size:1rem}
+  .q-count .of{color:var(--muted);font-weight:600}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:.8rem;border-radius:999px;padding:5px 12px}
+  .timer{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:1.02rem;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 14px}
+  .timer svg{width:16px;height:16px;color:var(--muted)}
+  .timer.low{color:var(--red);border-color:var(--red)}
+  .timer.low svg{color:var(--red)}
+  .quit{background:none;border:none;color:var(--muted);font-weight:800;padding:8px 6px;min-height:36px}
+  .progress{height:9px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-bottom:22px}
+  .progress > div{height:100%;background:var(--accent);border-radius:999px;transition:width .35s ease}
+  .q-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:26px 24px}
+  .q-text{font-family:"Sora",sans-serif;font-size:clamp(1.22rem,3.6vw,1.55rem);font-weight:700;line-height:1.35;margin:0 0 8px;letter-spacing:-.01em}
+  .q-visual{display:flex;justify-content:center;padding:16px 0 6px}
+  .q-visual svg{max-width:100%;height:auto}
+  .matrix{display:grid;grid-template-columns:repeat(3,54px);gap:8px}
+  .matrix div{width:54px;height:54px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;font-size:1.5rem}
+  .matrix div.qmark{color:var(--accent);font-family:"Sora",sans-serif;font-weight:800}
+  .big-letter{font-family:"Sora",sans-serif;font-size:4.6rem;font-weight:800;line-height:1;padding:8px 26px;background:var(--surface-2);border:1px solid var(--line);border-radius:16px}
+  .options{display:grid;gap:11px;margin-top:20px}
+  .options.two-col{grid-template-columns:1fr 1fr}
+  @media (max-width:560px){.options.two-col{grid-template-columns:1fr 1fr}}
+  .opt{
+    display:flex;align-items:center;gap:13px;text-align:left;width:100%;
+    background:var(--surface-2);border:2px solid var(--line);border-radius:14px;
+    padding:14px 16px;font-size:1.02rem;font-weight:700;color:var(--ink);min-height:58px;
+    transition:border-color .15s ease,background .15s ease;
+  }
+  .opt:hover{border-color:var(--accent)}
+  .opt .letter{
+    flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;
+    background:var(--surface);border:1.5px solid var(--line);
+    font-family:"Sora",sans-serif;font-weight:700;font-size:.9rem;color:var(--muted);
+  }
+  .opt[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .opt[aria-checked="true"] .letter{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .opt .shape-opt{font-size:1.7rem;line-height:1}
+  .opt .arrow-opt{font-size:1.8rem;line-height:1}
+  .opt .f-opt{font-family:"Sora",sans-serif;font-size:2rem;font-weight:800;line-height:1;display:inline-block}
+  .flip-x{transform:scaleX(-1)} .flip-y{transform:scaleY(-1)} .rot180{transform:rotate(180deg)}
+  .opt svg{display:block}
+  .quiz-nav{display:flex;gap:10px;margin-top:22px}
+  .quiz-nav .spacer{flex:1}
+  .btn-next{
+    display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--accent-ink);
+    border:none;border-radius:12px;padding:12px 26px;font-family:"Sora",sans-serif;font-weight:700;font-size:1rem;min-height:50px;
+  }
+  .btn-next:disabled{opacity:.4;cursor:not-allowed}
+  .answered-note{font-size:.85rem;color:var(--muted);font-weight:700;margin-top:14px}
+  details.nav-grid{margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px 18px}
+  details.nav-grid summary{font-weight:800;padding:12px 0;cursor:pointer;min-height:36px}
+  .grid-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:7px;padding:4px 0 16px}
+  .grid-nums button{
+    height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface-2);
+    color:var(--muted);font-weight:800;font-size:.88rem;padding:0;
+  }
+  .grid-nums button.answered{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .grid-nums button.current{outline:2.5px solid var(--ink);outline-offset:1px;color:var(--ink)}
+
+  /* ---------- results ---------- */
+  .result-hero{text-align:center;padding:10px 0 4px}
+  .result-hero h2{font-family:"Sora",sans-serif;font-size:clamp(1.5rem,4.6vw,2rem);margin:0 0 4px;letter-spacing:-.01em}
+  .result-hero p{color:var(--muted);font-weight:600;margin:0}
+  .gauge-wrap{position:relative;width:min(320px,84vw);margin:18px auto 0}
+  .gauge-wrap svg{width:100%;height:auto;display:block}
+  .gauge-num{position:absolute;inset:auto 0 6% 0;text-align:center}
+  .gauge-num b{font-family:"Sora",sans-serif;font-size:3.6rem;line-height:1;letter-spacing:-.02em}
+  .gauge-num span{display:block;font-weight:800;color:var(--muted);font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;margin-top:4px}
+  .band{display:inline-block;margin-top:10px;background:var(--lime-soft);color:var(--lime);font-weight:800;border-radius:999px;padding:7px 16px;font-size:.95rem}
+  .result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0}
+  @media (max-width:520px){.result-stats{grid-template-columns:1fr 1fr 1fr;gap:8px}}
+  .result-stats .stat{text-align:center;min-width:0;padding:14px 8px}
+  .breakdown{margin:6px 0 24px}
+  .breakdown h3,.review h3{font-family:"Sora",sans-serif;font-size:1.08rem;margin:0 0 14px}
+  .bar-row{display:grid;grid-template-columns:152px 1fr 44px;align-items:center;gap:12px;margin-bottom:11px}
+  @media (max-width:520px){.bar-row{grid-template-columns:112px 1fr 40px;gap:9px}}
+  .bar-row .name{font-weight:800;font-size:.9rem}
+  .bar-row .track{height:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .bar-row .fill{height:100%;background:var(--accent);border-radius:999px;transition:width .7s ease}
+  .bar-row .val{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.9rem;text-align:right}
+  .result-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .result-actions .btn-primary{flex:1.2;min-width:190px;width:auto}
+  .result-actions .btn-ghost{flex:1;min-width:140px}
+  .share-preview{margin:2px 0 20px}
+  .share-preview img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px}
+  .share-preview figcaption{font-size:.84rem;color:var(--muted);font-weight:700;margin-top:9px}
+  .review{margin-top:30px}
+  .rev-item{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:17px 19px;margin-bottom:11px}
+  .rev-head{display:flex;gap:10px;align-items:flex-start}
+  .rev-icon{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;margin-top:1px}
+  .rev-icon svg{width:14px;height:14px}
+  .rev-icon.ok{background:var(--green-soft);color:var(--green)}
+  .rev-icon.no{background:var(--red-soft);color:var(--red)}
+  .rev-icon.skip{background:var(--amber-soft);color:var(--amber)}
+  .rev-q{font-weight:800;line-height:1.45}
+  .rev-q .rev-cat{color:var(--muted);font-weight:700;font-size:.8rem;display:block;margin-top:2px}
+  .rev-ans{font-size:.93rem;line-height:1.6;margin:10px 0 0 36px;color:var(--muted)}
+  .rev-ans b{color:var(--ink)}
+  .rev-ans .good{color:var(--green);font-weight:800}
+  .rev-ans .bad{color:var(--red);font-weight:800}
+  .rev-why{font-size:.9rem;line-height:1.55;margin:6px 0 0 36px;color:var(--muted)}
+
+  /* ---------- modal / toast ---------- */
+  .modal-back{position:fixed;inset:0;background:rgba(8,12,20,.55);display:grid;place-items:center;padding:20px;z-index:50}
+  .modal{background:var(--surface);color:var(--ink);border-radius:20px;padding:26px;max-width:420px;width:100%;box-shadow:var(--shadow)}
+  .modal h3{font-family:"Sora",sans-serif;margin:0 0 8px;font-size:1.25rem}
+  .modal p{color:var(--muted);line-height:1.55;margin:0 0 20px}
+  .modal .row{display:flex;gap:10px}
+  .modal .row button{flex:1}
+  .toast{
+    position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--ink);color:var(--bg);font-weight:800;font-size:.92rem;
+    border-radius:18px;padding:12px 22px;z-index:60;box-shadow:var(--shadow);
+    max-width:calc(100vw - 32px);text-align:center;line-height:1.4;
+    opacity:0;pointer-events:none;transition:opacity .25s ease;
+  }
+  .toast.show{opacity:1}
+  @media (max-width:560px){.hide-sm{display:none}}
+  .quiz-nav button{white-space:nowrap}
+  .quiz-nav .btn-ghost{padding:11px 14px}
+  .btn-next{padding:12px 18px}
+  .modal .row button{white-space:nowrap}
+  .modal .btn-primary{font-size:1rem;padding:14px 16px}
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- ============ START ============ -->
+  <section id="screen-start">
+    <div class="hero">
+      <h1>How sharp is your <span class="hl">mind</span> today?</h1>
+      <p class="lede">Forty questions drawn fresh from a 96-question bank, weighted the way standardized tests are: pattern recognition first, then logical and analytical reasoning. Take it twice in a row and you will not see a single repeated question.</p>
+      <div class="stat-row">
+        <div class="stat"><b>40</b><span>Questions per form</span></div>
+        <div class="stat"><b>96</b><span>Question bank</span></div>
+        <div class="stat"><b>16·12·12</b><span>Standard blueprint</span></div>
+        <div class="stat"><b>100</b><span>Average IQ</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>The standardized blueprint</h2>
+      <div class="domains" id="domain-list"></div>
+
+      <p class="mode-label">Pick your pace</p>
+      <div class="modes" role="radiogroup" aria-label="Test pace">
+        <button type="button" class="mode" id="mode-timed" role="radio" aria-checked="true">
+          <b>Timed — 15:00</b><span>The real test feel. Auto-submits at zero.</span>
+        </button>
+        <button type="button" class="mode" id="mode-relaxed" role="radio" aria-checked="false">
+          <b>Relaxed</b><span>No countdown. Take all the time you need.</span>
+        </button>
+      </div>
+
+      <button type="button" class="btn-primary" id="btn-start">
+        Start the test
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <p class="kbd-hint">Keyboard: <kbd>1</kbd>–<kbd>4</kbd> or <kbd>A</kbd>–<kbd>D</kbd> to pick, <kbd>Enter</kbd> for next. You can jump between questions and change answers before submitting.</p>
+      <p class="fineprint">Every form follows the same blueprint and difficulty mix — 13 foundation, 14 intermediate and 13 advanced questions, ramping up as you go — so scores stay comparable even though the questions rotate. This is a fun estimate, not a clinical or professionally normed IQ assessment.</p>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section id="screen-quiz" class="hidden" aria-label="IQ test questions">
+    <div class="quiz-top">
+      <span class="q-count"><span class="hide-sm">Question </span><span id="q-now">1</span> <span class="of">/ 40</span></span>
+      <span class="chip" id="q-cat">Pattern Recognition</span>
+      <span class="timer" id="timer" aria-label="Time">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+        <span id="timer-text">15:00</span>
+      </span>
+      <button type="button" class="quit" id="btn-quit">Quit</button>
+    </div>
+    <div class="progress" aria-hidden="true"><div id="progress-fill" style="width:2.5%"></div></div>
+
+    <div class="q-card">
+      <p class="q-text" id="q-text" aria-live="polite"></p>
+      <div class="q-visual hidden" id="q-visual"></div>
+      <div class="options" id="q-options" role="radiogroup" aria-label="Answer choices"></div>
+      <div class="quiz-nav">
+        <button type="button" class="btn-ghost" id="btn-back">Back</button>
+        <div class="spacer"></div>
+        <button type="button" class="btn-ghost hidden" id="btn-finish-early">Finish now</button>
+        <button type="button" class="btn-next" id="btn-next" disabled>
+          Next
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <p class="answered-note" id="answered-note"></p>
+    </div>
+
+    <details class="nav-grid">
+      <summary>All 40 questions — jump to any</summary>
+      <div class="grid-nums" id="grid-nums"></div>
+    </details>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="screen-results" class="hidden" aria-label="Your result">
+    <div class="result-hero">
+      <h2 id="result-title">Your estimated IQ</h2>
+      <p id="result-sub"></p>
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 320 198" role="img" aria-label="IQ gauge">
+          <path d="M 30 170 A 130 130 0 0 1 290 170" fill="none" stroke="var(--line)" stroke-width="20" stroke-linecap="round"/>
+          <path id="gauge-arc" d="M 30 170 A 130 130 0 0 1 290 170" fill="none" stroke="var(--accent)" stroke-width="20" stroke-linecap="round"
+                stroke-dasharray="408.4" stroke-dashoffset="408.4" style="transition:stroke-dashoffset 1.1s ease"/>
+          <text x="30" y="194" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted)">70</text>
+          <text x="160" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted)">100</text>
+          <text x="290" y="194" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted)">145</text>
+        </svg>
+        <div class="gauge-num"><b id="iq-num">0</b><span>Estimated IQ</span></div>
+      </div>
+      <div><span class="band" id="iq-band"></span></div>
+    </div>
+
+    <div class="result-stats">
+      <div class="stat"><b id="stat-score">–</b><span>Correct</span></div>
+      <div class="stat"><b id="stat-acc">–</b><span>Accuracy</span></div>
+      <div class="stat"><b id="stat-time">–</b><span>Time taken</span></div>
+    </div>
+
+    <div class="card">
+      <div class="breakdown">
+        <h3>Strength by domain</h3>
+        <div id="breakdown-bars"></div>
+      </div>
+      <figure class="share-preview hidden" id="share-preview">
+        <img id="share-img" alt="" />
+        <figcaption>Your share card — copy it as an image and paste it anywhere.</figcaption>
+      </figure>
+      <div class="result-actions">
+        <button type="button" class="btn-primary" id="btn-copy-image">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg>
+          Copy result image
+        </button>
+        <button type="button" class="btn-ghost" id="btn-retake">Retake — fresh questions</button>
+        <button type="button" class="btn-ghost" id="btn-copy">Copy as text</button>
+      </div>
+      <p class="fineprint">Estimate only — a real IQ score comes from a professionally administered, normed test. Your next form draws a completely different set of 40 questions on the same blueprint, with options reshuffled too.</p>
+    </div>
+
+    <div class="review">
+      <h3>Review every answer</h3>
+      <div id="review-list"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-back hidden" id="modal-back">
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modal-title">
+    <h3 id="modal-title"></h3>
+    <p id="modal-body"></p>
+    <div class="row">
+      <button type="button" class="btn-ghost" id="modal-cancel"></button>
+      <button type="button" class="btn-primary" id="modal-confirm" style="width:auto"></button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- helpers for visual questions ---------- */
+  function poly(cells){
+    var maxX=0,maxY=0,i;
+    for(i=0;i<cells.length;i++){maxX=Math.max(maxX,cells[i][0]);maxY=Math.max(maxY,cells[i][1]);}
+    var s=26, rects="";
+    for(i=0;i<cells.length;i++){
+      rects+='<rect x="'+(cells[i][0]*s+1)+'" y="'+(cells[i][1]*s+1)+'" width="'+(s-2)+'" height="'+(s-2)+'" rx="4" fill="var(--accent)"/>';
+    }
+    return '<svg width="'+((maxX+1)*s)+'" height="'+((maxY+1)*s)+'" viewBox="0 0 '+((maxX+1)*s)+' '+((maxY+1)*s)+'" aria-hidden="true">'+rects+'</svg>';
+  }
+  var grid2x2='<svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true">'
+    +'<rect x="6" y="6" width="138" height="138" fill="none" stroke="var(--ink)" stroke-width="4"/>'
+    +'<line x1="75" y1="6" x2="75" y2="144" stroke="var(--ink)" stroke-width="4"/>'
+    +'<line x1="6" y1="75" x2="144" y2="75" stroke="var(--ink)" stroke-width="4"/></svg>';
+  var diagSquare='<svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true">'
+    +'<rect x="8" y="8" width="134" height="134" fill="none" stroke="var(--ink)" stroke-width="4"/>'
+    +'<line x1="8" y1="8" x2="142" y2="142" stroke="var(--ink)" stroke-width="4"/>'
+    +'<line x1="142" y1="8" x2="8" y2="142" stroke="var(--ink)" stroke-width="4"/></svg>';
+  var clock3='<svg width="130" height="130" viewBox="0 0 130 130" aria-hidden="true">'
+    +'<circle cx="65" cy="65" r="56" fill="none" stroke="var(--ink)" stroke-width="4"/>'
+    +'<line x1="65" y1="65" x2="65" y2="26" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>'
+    +'<line x1="65" y1="65" x2="98" y2="65" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>'
+    +'<circle cx="65" cy="65" r="6" fill="var(--ink)"/></svg>';
+  var matrix='<div class="matrix" aria-hidden="true">'
+    +'<div>●</div><div>▲</div><div>■</div>'
+    +'<div>▲</div><div>■</div><div>●</div>'
+    +'<div>■</div><div>●</div><div class="qmark">?</div></div>';
+
+  /* ---------- the question bank: 96 questions, drawn fresh every run ----------
+     Blueprint (standardized weighting): Pattern Recognition 16, Logical
+     Reasoning 12, Analytical Reasoning 12. Each form draws the same
+     difficulty mix (13 foundation / 14 intermediate / 13 advanced) and
+     avoids every question from the previous form in the same session, so
+     scores stay comparable while the questions rotate.
+     answer = index into options as authored; options are reshuffled per run. */
+  var _qid=0;
+  function Q(cat,diff,q,options,answer,why,extra){
+    var o={id:++_qid,cat:cat,diff:diff,q:q,options:options,answer:answer,why:why};
+    if(extra){for(var k in extra)o[k]=extra[k];}
+    return o;
+  }
+  var P="Pattern Recognition", L="Logical Reasoning", A="Analytical Reasoning";
+  var QUESTIONS=[
+    /* ----- Pattern Recognition · foundation (12) ----- */
+    Q(P,1,"What comes next?  2, 4, 8, 16, …",["24","30","32","36"],2,"Each term doubles the one before: 16 × 2 = 32."),
+    Q(P,1,"What shape completes the sequence?  ●  ▲  ■  ●  ▲  …",['<span class="shape-opt">●</span>','<span class="shape-opt">▲</span>','<span class="shape-opt">■</span>','<span class="shape-opt">◆</span>'],2,"The three shapes repeat in order: circle, triangle, square — so the square comes next.",{html:true,optLabels:["circle ●","triangle ▲","square ■","diamond ◆"]}),
+    Q(P,1,"An arrow pointing up (↑) is rotated 90° clockwise. Which way does it point now?",['<span class="arrow-opt">↑</span>','<span class="arrow-opt">→</span>','<span class="arrow-opt">↓</span>','<span class="arrow-opt">←</span>'],1,"Clockwise from up turns toward the right: →.",{html:true,optLabels:["up ↑","right →","down ↓","left ←"]}),
+    Q(P,1,"What comes next?  81, 27, 9, 3, …",["0","1","2","1.5"],1,"Each term is divided by 3: 3 ÷ 3 = 1."),
+    Q(P,1,"What comes next?  1, 4, 9, 16, 25, …",["30","32","36","49"],2,"These are square numbers: 1², 2², 3², 4², 5², so next is 6² = 36."),
+    Q(P,1,"What comes next?  7, 14, 21, 28, …",["32","35","36","42"],1,"Each term adds 7: 28 + 7 = 35."),
+    Q(P,1,"What letter comes next?  A, C, E, G, …",["H","I","J","K"],1,"The letters skip one each time: A, (B), C, (D), E, (F), G, (H), I."),
+    Q(P,1,"What comes next?  3, 7, 11, 15, …",["17","18","19","20"],2,"Each term adds 4: 15 + 4 = 19."),
+    Q(P,1,"What shape comes next?  ◆ ◆ ● ◆ ◆ ● ◆ ◆ …",['<span class="shape-opt">●</span>','<span class="shape-opt">▲</span>','<span class="shape-opt">■</span>','<span class="shape-opt">◆</span>'],0,"The block ◆ ◆ ● repeats, so after two diamonds comes the circle.",{html:true,optLabels:["circle ●","triangle ▲","square ■","diamond ◆"]}),
+    Q(P,1,"What comes next?  2, 3, 5, 7, 11, …",["12","13","15","17"],1,"These are the prime numbers in order; the next prime after 11 is 13."),
+    Q(P,1,"What comes next?  1, 3, 6, 10, 15, …",["18","20","21","24"],2,"The gaps grow by 1: +2, +3, +4, +5, then +6 gives 21."),
+    Q(P,1,"What letter comes next?  Z, Y, X, W, …",["U","V","T","S"],1,"The alphabet runs backwards: after W comes V."),
+    /* ----- Pattern Recognition · intermediate (12) ----- */
+    Q(P,2,"What comes next?  3, 6, 11, 18, 27, …",["34","36","38","40"],2,"The gaps grow by 2 each time: +3, +5, +7, +9, then +11 gives 38."),
+    Q(P,2,"What comes next?  1, 1, 2, 3, 5, 8, …",["10","11","12","13"],3,"Each term is the sum of the two before it: 5 + 8 = 13."),
+    Q(P,2,"A clock shows exactly 3:00. What is the angle between the hands?",["45°","60°","90°","180°"],2,"The minute hand points up and the hour hand points right — a right angle, 90°.",{visual:clock3}),
+    Q(P,2,"How many squares are in this figure, counting every size?",["4","5","6","9"],1,"Four small squares plus the one big square that contains them all: 5.",{visual:grid2x2}),
+    Q(P,2,"What comes next?  2, 6, 12, 20, 30, …",["36","40","42","44"],2,"The gaps grow by 2: +4, +6, +8, +10, then +12 gives 42."),
+    Q(P,2,"Which option is the mirror image (left–right flip) of the letter shown?",['<span class="f-opt">F</span>','<span class="f-opt flip-x">F</span>','<span class="f-opt flip-y">F</span>','<span class="f-opt rot180">F</span>'],1,"A left–right mirror flips the F so its arms point left, while staying upright.",{html:true,optLabels:["F facing right (unchanged)","F flipped left–right (mirror)","F flipped top–bottom","F rotated 180°"],visual:'<div class="big-letter">F</div>'}),
+    Q(P,2,"Which shape completes the grid?",['<span class="shape-opt">●</span>','<span class="shape-opt">▲</span>','<span class="shape-opt">■</span>','<span class="shape-opt">◆</span>'],1,"Every row and column contains one circle, one triangle and one square. The missing shape is the triangle.",{html:true,optLabels:["circle ●","triangle ▲","square ■","diamond ◆"],visual:matrix}),
+    Q(P,2,"What letter comes next?  B, E, H, K, …",["L","M","N","O"],2,"Each letter jumps 3 places forward: B → E → H → K → N."),
+    Q(P,2,"What comes next?  1, 8, 27, 64, …",["81","100","125","144"],2,"These are cube numbers: 1³, 2³, 3³, 4³, so next is 5³ = 125."),
+    Q(P,2,"What arrow comes next?  ↑  →  ↓  …",['<span class="arrow-opt">↑</span>','<span class="arrow-opt">→</span>','<span class="arrow-opt">↓</span>','<span class="arrow-opt">←</span>'],3,"The arrow turns 90° clockwise each step: up, right, down, then left.",{html:true,optLabels:["up ↑","right →","down ↓","left ←"]}),
+    Q(P,2,"Which number does not belong with the others: 9, 16, 25, 36, 48?",["16","25","36","48"],3,"9, 16, 25 and 36 are all perfect squares; 48 is not."),
+    Q(P,2,"What comes next?  4, 12, 36, 108, …",["216","288","324","432"],2,"Each term triples: 108 × 3 = 324."),
+    /* ----- Pattern Recognition · advanced (12) ----- */
+    Q(P,3,"Which shape is the same L-shape rotated — not mirrored?",[poly([[0,1],[1,1],[2,1],[2,0]]),poly([[1,0],[1,1],[1,2],[0,2]]),poly([[0,0],[1,0],[2,0],[2,1]]),poly([[0,0],[0,1],[0,2],[1,0]])],0,"Only the first option is the L turned on its side. The rest are mirror images, which no rotation can produce.",{html:true,twoCol:true,optLabels:["the L rotated on its side","a mirrored L (foot left)","a mirrored L (foot down-right)","a mirrored L (foot right at top)"],visual:poly([[0,0],[0,1],[0,2],[1,2]])}),
+    Q(P,3,"What comes next?  5, 9, 17, 33, 65, …",["97","113","129","130"],2,"Each term doubles and subtracts 1: 65 × 2 − 1 = 129."),
+    Q(P,3,"How many triangles are in this figure, counting every size?",["4","6","8","10"],2,"Four small triangles around the centre plus four half-square triangles: 8.",{visual:diagSquare}),
+    Q(P,3,"What comes next?  1, 2, 6, 24, 120, …",["240","360","600","720"],3,"Multiply by 2, then 3, then 4, then 5 — next multiply by 6: 120 × 6 = 720."),
+    Q(P,3,"What comes next?  2, 3, 7, 16, 32, …",["48","52","57","64"],2,"The gaps are square numbers: +1, +4, +9, +16, then +25 gives 57."),
+    Q(P,3,"What letter comes next?  A, B, D, G, K, …",["N","O","P","Q"],2,"The jumps grow by 1: +1, +2, +3, +4, then +5 lands on P."),
+    Q(P,3,"What comes next?  1, 2, 4, 7, 11, 16, …",["20","21","22","23"],2,"The gaps grow by 1: +1, +2, +3, +4, +5, then +6 gives 22."),
+    Q(P,3,"What number completes the grid?  Rows: 2 4 6 / 3 6 9 / 4 8 ?",["10","12","14","16"],1,"In each row the third number is the sum of the first two: 4 + 8 = 12."),
+    Q(P,3,"What comes next?  8, 6, 7, 5, 6, 4, …",["3","4","5","6"],2,"The pattern alternates −2, +1: 8, 6, 7, 5, 6, 4, then 5."),
+    Q(P,3,"What comes next?  121, 100, 81, 64, …",["36","42","49","56"],2,"These are descending squares: 11², 10², 9², 8², so next is 7² = 49."),
+    Q(P,3,"What comes next?  1, 10, 2, 9, 3, 8, …",["4","5","6","7"],0,"Two sequences interleave: 1, 2, 3, … and 10, 9, 8, … — next is 4."),
+    Q(P,3,"An arrow pointing north-east (↗) is rotated 90° clockwise. Which way does it point now?",['<span class="arrow-opt">↗</span>','<span class="arrow-opt">↘</span>','<span class="arrow-opt">↙</span>','<span class="arrow-opt">↖</span>'],1,"Clockwise from north-east turns to south-east: ↘.",{html:true,optLabels:["north-east ↗","south-east ↘","south-west ↙","north-west ↖"]}),
+    /* ----- Logical Reasoning · foundation (10) ----- */
+    Q(L,1,"Some birds can fly. Penguins are birds. Which must be true?",["Penguins can fly","All birds can fly","Penguins are birds","Some birds cannot fly"],2,"Only the given fact is guaranteed. “Some birds fly” says nothing about penguins specifically."),
+    Q(L,1,"Ana is taller than Ben. Ben is taller than Cara. Who is the shortest of the three?",["Ana","Ben","Cara","Cannot be determined"],2,"The chain Ana > Ben > Cara puts Cara at the bottom."),
+    Q(L,1,"If it rains, the ground gets wet. The ground is not wet. What follows?",["It rained","It did not rain","It might rain later","Nothing can be concluded"],1,"Rain would have made the ground wet. Dry ground rules rain out."),
+    Q(L,1,"All cats are mammals. Whiskers is a cat. Which must be true?",["Whiskers is a mammal","Whiskers is a dog","Whiskers is a wild animal","Nothing can be concluded"],0,"Whiskers sits inside the cats, which sit inside the mammals."),
+    Q(L,1,"No fish are birds. A salmon is a fish. Which must be true?",["A salmon can fly","A salmon is not a bird","Some birds are salmon","Nothing can be concluded"],1,"If no fish is a bird, a salmon cannot be a bird."),
+    Q(L,1,"Exactly one of tea or coffee was served. It was not tea. What was served?",["Tea","Coffee","Both","Neither"],1,"With exactly one served and tea ruled out, it must be coffee."),
+    Q(L,1,"Some students are athletes. Maya is a student. Which is correct?",["Maya must be an athlete","Maya cannot be an athlete","Maya may or may not be an athlete","All students are athletes"],2,"“Some” leaves Maya's case open either way."),
+    Q(L,1,"Tom stands left of Sam. Sam stands left of Jo. Which must be true?",["Jo stands left of Tom","Tom stands left of Jo","Sam stands leftmost","Nothing can be concluded"],1,"Left-of chains: Tom is left of Sam, who is left of Jo, so Tom is left of Jo."),
+    Q(L,1,"All roses are flowers. Some flowers are red. Which is correct?",["All roses are red","Some roses must be red","No roses are red","We cannot tell whether any rose is red"],3,"The red flowers might be roses or might not — the facts leave it open."),
+    Q(L,1,"If the bell rings, class ends. The bell rang. What follows?",["Class ends","Class continues","The bell rang twice","Nothing can be concluded"],0,"The condition was met, so the result follows."),
+    /* ----- Logical Reasoning · intermediate (10) ----- */
+    Q(L,2,"In a race, Dan finished before Ana, Ana before Ben, and Ben before Cara. Eli finished last of the five. Who finished second?",["Dan","Ana","Ben","Cara"],1,"The order is Dan, Ana, Ben, Cara, Eli — Ana is second."),
+    Q(L,2,"All Bloops are Razzies. All Razzies are Lazzies. Which must be true?",["All Lazzies are Bloops","All Bloops are Lazzies","Some Lazzies are not Razzies","No Bloops are Lazzies"],1,"Bloops sit inside Razzies, which sit inside Lazzies — so every Bloop is a Lazzie."),
+    Q(L,2,"Today is Wednesday. What day of the week will it be in 100 days?",["Thursday","Friday","Saturday","Monday"],1,"100 days is 14 weeks plus 2 days, so Wednesday + 2 = Friday."),
+    Q(L,2,"Five books sit in a row. A is before B, C is after B, D is before A, and E is after C. Which book is in the middle?",["A","B","C","D"],1,"The only possible order is D, A, B, C, E — B is in the middle."),
+    Q(L,2,"Some doctors are writers. All writers are readers. Which must be true?",["All doctors are readers","Some doctors are readers","No doctors are readers","All readers are doctors"],1,"The doctors who write are readers, so at least some doctors read."),
+    Q(L,2,"A meeting is on a weekday, not Monday or Tuesday, and before Thursday. Which day is it?",["Wednesday","Thursday","Friday","Cannot be determined"],0,"Only Wednesday is a weekday before Thursday that is not Monday or Tuesday."),
+    Q(L,2,"20 people like tea, 12 like coffee, and 5 like both. Everyone likes at least one. How many people are there?",["25","27","32","37"],1,"Add both groups and subtract the double-counted 5: 20 + 12 − 5 = 27."),
+    Q(L,2,"Sara is the mother of Tom. Tom is the father of Leo. Sara is Leo's …",["aunt","grandmother","mother","cousin"],1,"The mother of Leo's father is his grandmother."),
+    Q(L,2,"If A = 1, B = 2, C = 3, and so on, what is C + A + B?",["5","6","7","8"],1,"C = 3, A = 1 and B = 2, so 3 + 1 + 2 = 6."),
+    Q(L,2,"Only members may borrow books. Jo borrowed a book. Which must be true?",["Jo works at the library","Jo is a member","Jo borrowed two books","Nothing can be concluded"],1,"Borrowing is restricted to members, so Jo must be one."),
+    /* ----- Logical Reasoning · advanced (10) ----- */
+    Q(L,3,"Four boxes sit in a row. The red box is left of the blue box, the green box is right of the blue box, and the yellow box is left of the red box. Which box is second from the left?",["Yellow","Red","Blue","Green"],1,"The only possible order is yellow, red, blue, green — red is second."),
+    Q(L,3,"“If P, then Q.” Q turns out to be true. What can you conclude about P?",["P must be true","P must be false","P and Q are the same","Nothing definite about P"],3,"Q could be true for other reasons. Only a false Q would tell you about P."),
+    Q(L,3,"Exactly one of these statements is true. Ana: “Ben is lying.” Ben: “Cara is lying.” Cara: “Ana and Ben are both lying.” Who is telling the truth?",["Ana","Ben","Cara","No one"],1,"Only Ben's statement can be the single truth: Ana and Cara both lie, and Cara is indeed lying."),
+    Q(L,3,"Knights always tell the truth and knaves always lie. One of two islanders says, “We are both knaves.” What are they?",["Both knights","Both knaves","The speaker is a knave, the other a knight","The speaker is a knight, the other a knave"],2,"The speaker cannot be a knight (the claim would make him a knave), so he lies — meaning they are not both knaves, so the other is a knight."),
+    Q(L,3,"If A then B. If B then C. C is false. What follows?",["A is true","B is true","A is false","Nothing can be concluded"],2,"A would force B, which would force C. Since C is false, A cannot be true."),
+    Q(L,3,"Some A are B. Some B are C. All C are D. Which must be true?",["All A are D","Some B are D","Some A are C","No A are D"],1,"The B that are also C must be D, so some B are D."),
+    Q(L,3,"If it is not raining and the wind is calm, we sail. We did not sail. What follows?",["It is definitely raining","The wind is definitely not calm","It is raining, or the wind is not calm, or both","It is neither raining nor windy"],2,"Sailing needed both conditions. Not sailing means at least one failed — but not which."),
+    Q(L,3,"A secret number is even, between 10 and 20, divisible by 3, and its digits sum to 9. What is it?",["12","15","18","20"],2,"Even multiples of 3 in range are 12 and 18; only 18 has digits summing to 9."),
+    Q(L,3,"Four runners finish in some order. D finishes first, B finishes before A, C finishes after A, and A is neither first nor last. Who finishes third?",["A","B","C","D"],0,"The order must be D, B, A, C — A is third."),
+    Q(L,3,"Three boxes are labelled Apples, Oranges and Mixed, but every label is wrong. From which box should you pick one fruit to work out all three contents?",["Apples","Oranges","Mixed","Any box works"],2,"The Mixed-labelled box cannot be mixed, so one fruit reveals it — and the wrong labels then fix the other two."),
+    /* ----- Analytical Reasoning · foundation (10) ----- */
+    Q(A,1,"What is 15% of 240?",["24","30","36","40"],2,"10% of 240 is 24 and 5% is 12, so 15% is 24 + 12 = 36."),
+    Q(A,1,"48 ÷ 6 + 9 × 2 = ?",["17","26","34","44"],1,"Division and multiplication first: 8 + 18 = 26."),
+    Q(A,1,"If 3x + 7 = 25, what is x?",["4","5","6","7"],2,"3x = 18, so x = 6."),
+    Q(A,1,"What is 3/4 of 80?",["40","50","60","70"],2,"One quarter of 80 is 20, so three quarters is 60."),
+    Q(A,1,"Red and blue counters are in the ratio 3 : 2. There are 20 counters in total. How many are red?",["8","10","12","15"],2,"Five parts make 20, so each part is 4 and red takes 3 parts: 12."),
+    Q(A,1,"A $50 jacket is discounted by 20%. What is the sale price?",["$30","$35","$40","$45"],2,"20% of $50 is $10, so the price falls to $40."),
+    Q(A,1,"A fair coin is tossed once. What is the probability of heads?",["1/4","1/3","1/2","1"],2,"One favourable outcome out of two equally likely ones: 1/2."),
+    Q(A,1,"A rectangle is 7 cm by 5 cm. What is its area?",["12 cm²","24 cm²","35 cm²","70 cm²"],2,"Area is length × width: 7 × 5 = 35 cm²."),
+    Q(A,1,"What is 2⁵ (2 to the power of 5)?",["10","16","25","32"],3,"2 × 2 × 2 × 2 × 2 = 32."),
+    Q(A,1,"A car travels 120 km in 2 hours at a steady speed. How fast is it going?",["40 km/h","50 km/h","60 km/h","80 km/h"],2,"120 ÷ 2 = 60 km/h."),
+    /* ----- Analytical Reasoning · intermediate (10) ----- */
+    Q(A,2,"3 workers build a wall in 12 days. At the same rate, how long do 6 workers take?",["4 days","6 days","9 days","24 days"],1,"Twice the workers means half the time: 12 ÷ 2 = 6 days."),
+    Q(A,2,"What is the average of 4, 8, 15, 16, 23 and 42?",["16","17","18","19"],2,"They sum to 108, and 108 ÷ 6 = 18."),
+    Q(A,2,"A train travels 60 km in 45 minutes. What is its speed?",["60 km/h","75 km/h","80 km/h","90 km/h"],2,"45 minutes is ¾ of an hour, and 60 ÷ 0.75 = 80 km/h."),
+    Q(A,2,"A bat and ball cost $1.10 together. The bat costs $1.00 more than the ball. How much is the ball?",["10 cents","5 cents","1 cent","15 cents"],1,"If the ball is 5¢, the bat is $1.05 — together exactly $1.10. The 10¢ answer is the classic trap."),
+    Q(A,2,"The average of 5 numbers is 20. Four of them add up to 70. What is the fifth number?",["20","25","30","35"],2,"Five numbers averaging 20 total 100, so the fifth is 100 − 70 = 30."),
+    Q(A,2,"A bag holds 3 red and 5 blue marbles. One is drawn at random. What is the probability it is red?",["3/5","3/8","5/8","1/3"],1,"3 red marbles out of 8 in total: 3/8."),
+    Q(A,2,"Sam is twice as old as Mia. Together their ages add to 36. How old is Mia?",["9","12","18","24"],1,"Mia + 2 × Mia = 36, so Mia is 12."),
+    Q(A,2,"$200 earns simple interest at 5% per year for 3 years. How much interest is earned?",["$10","$20","$30","$60"],2,"5% of $200 is $10 a year, so 3 years earns $30."),
+    Q(A,2,"Pipe A fills a tank in 6 hours and pipe B in 3 hours. Working together, how long do they take?",["2 hours","2.5 hours","3 hours","4.5 hours"],0,"Together they fill 1/6 + 1/3 = 1/2 of the tank per hour, so 2 hours."),
+    Q(A,2,"A price rises from $80 to $100. What is the percentage increase?",["20%","25%","80%","125%"],1,"The rise is $20 on a starting price of $80: 20 ÷ 80 = 25%."),
+    /* ----- Analytical Reasoning · advanced (10) ----- */
+    Q(A,3,"Lily pads double in area every day and cover a lake in 48 days. On which day was the lake half covered?",["24","36","46","47"],3,"One day before full cover, doubling takes it from half to whole: day 47."),
+    Q(A,3,"$100 grows by 10% in year one and another 10% in year two. What is it worth then?",["$110","$120","$121","$130"],2,"$100 → $110 → $121. The second 10% applies to the larger amount."),
+    Q(A,3,"Two fair dice are rolled. What is the probability the total is 7?",["1/12","1/6","1/4","7/36"],1,"Six of the 36 outcomes total 7 (1+6, 2+5, …, 6+1), so 6/36 = 1/6."),
+    Q(A,3,"In a class of 30, 18 study maths, 14 study science and 6 study both. How many study neither?",["2","4","6","8"],1,"18 + 14 − 6 = 26 study at least one, leaving 30 − 26 = 4."),
+    Q(A,3,"Two numbers add to 10 and multiply to 21. What is the larger number?",["3","5","7","9"],2,"3 and 7 add to 10 and multiply to 21, so the larger is 7."),
+    Q(A,3,"What is 1 + 2 + 4 + 8 + 16 + 32 + 64?",["96","111","127","128"],2,"Each term doubles; the sum is one less than the next term: 128 − 1 = 127."),
+    Q(A,3,"A $100 item is reduced by 20%, then the new price is reduced by a further 10%. What do you pay?",["$70","$72","$75","$80"],1,"$100 → $80 → $72. Successive discounts do not simply add to 30%."),
+    Q(A,3,"What is the units (last) digit of 3⁵?",["1","3","7","9"],1,"3⁵ = 243, so the units digit is 3."),
+    Q(A,3,"A boat travels downstream at 20 km/h and upstream at 12 km/h. What is its speed in still water?",["14 km/h","15 km/h","16 km/h","18 km/h"],2,"Still-water speed is the average: (20 + 12) ÷ 2 = 16 km/h."),
+    Q(A,3,"10 litres of a 20% acid solution has pure acid added until it becomes 50% acid. How many litres are added?",["3 litres","5 litres","6 litres","10 litres"],2,"The 2 litres of acid plus x added must be half of 10 + x, which gives x = 6.")
+  ];
+
+  var DOMAINS=[
+    {name:"Pattern Recognition",note:"16 questions · 40%",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 18c4-9 12-9 16-12"/><circle cx="4" cy="18" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="20" cy="6" r="1.6" fill="currentColor"/></svg>'},
+    {name:"Logical Reasoning",note:"12 questions · 30%",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3a3 3 0 0 0-3 3c0 2-1 3-1 5a5 5 0 0 0 5 5v3"/><path d="M15 3a3 3 0 0 1 3 3c0 2 1 3 1 5a5 5 0 0 1-5 5v3"/></svg>'},
+    {name:"Analytical Reasoning",note:"12 questions · 30%",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 4L7 20M17 4l-2 16M4 9h17M3 15h17"/></svg>'}
+  ];
+
+  /* standardized blueprint: questions drawn per domain per difficulty tier */
+  var BLUEPRINT={
+    "Pattern Recognition":[5,6,5],
+    "Logical Reasoning":[4,4,4],
+    "Analytical Reasoning":[4,4,4]
+  };
+
+  /* ---------- state ---------- */
+  var mode="timed", deck=[], answers=[], current=0;
+  var timerId=null, secondsLeft=900, secondsElapsed=0, finished=false, lastResult=null;
+  var lastFormIds={}, currentForm=""; /* in-memory only: next form avoids these */
+
+  function $(id){return document.getElementById(id);}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function fmtTime(s){var m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r;}
+
+  /* domain cards on start screen */
+  $("domain-list").innerHTML=DOMAINS.map(function(d){
+    return '<div class="domain"><div class="ic">'+d.icon+'</div><b>'+d.name+'</b><span>'+d.note+'</span></div>';
+  }).join("");
+
+  /* mode picker */
+  function setMode(m){
+    mode=m;
+    $("mode-timed").setAttribute("aria-checked",m==="timed"?"true":"false");
+    $("mode-relaxed").setAttribute("aria-checked",m==="relaxed"?"true":"false");
+  }
+  $("mode-timed").addEventListener("click",function(){setMode("timed");});
+  $("mode-relaxed").addEventListener("click",function(){setMode("relaxed");});
+
+  /* ---------- quiz flow ---------- */
+  /* Draw one form: same blueprint + difficulty mix every run, fresh
+     questions each time, none repeated from the previous form. */
+  function drawForm(){
+    var picked=[];
+    DOMAINS.forEach(function(d){
+      var quotas=BLUEPRINT[d.name];
+      for(var tier=1;tier<=3;tier++){
+        var pool=QUESTIONS.filter(function(q){return q.cat===d.name&&q.diff===tier;});
+        shuffle(pool);
+        pool.sort(function(a,b){return (lastFormIds[a.id]?1:0)-(lastFormIds[b.id]?1:0);});
+        picked=picked.concat(pool.slice(0,quotas[tier-1]));
+      }
+    });
+    lastFormIds={};
+    picked.forEach(function(q){lastFormIds[q.id]=true;});
+    /* order: difficulty ramps foundation -> advanced, domains interleaved */
+    var ordered=[];
+    for(var tier=1;tier<=3;tier++){
+      var queues=DOMAINS.map(function(d){
+        return shuffle(picked.filter(function(q){return q.cat===d.name&&q.diff===tier;}));
+      });
+      var left=true;
+      while(left){
+        left=false;
+        queues.forEach(function(queue){
+          if(queue.length){ordered.push(queue.shift());left=true;}
+        });
+      }
+    }
+    return ordered;
+  }
+  function formCode(){
+    var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789", code="";
+    for(var i=0;i<4;i++){code+=chars.charAt(Math.floor(Math.random()*chars.length));}
+    return code;
+  }
+
+  function startTest(){
+    currentForm=formCode();
+    deck=drawForm().map(function(q){
+      var opts=q.options.map(function(o,i){return {html:o,correct:i===q.answer,label:q.optLabels?q.optLabels[i]:null};});
+      shuffle(opts);
+      return {cat:q.cat,q:q.q,why:q.why,visual:q.visual||null,html:!!q.html,twoCol:!!q.twoCol,options:opts};
+    });
+    answers=new Array(deck.length).fill(null);
+    current=0; finished=false; secondsLeft=900; secondsElapsed=0;
+    $("screen-start").classList.add("hidden");
+    $("screen-results").classList.add("hidden");
+    $("screen-quiz").classList.remove("hidden");
+    buildGrid(); renderQuestion(); startTimer();
+    shareBlobPromise=null;
+    $("share-preview").classList.add("hidden");
+    window.scrollTo(0,0);
+  }
+
+  function startTimer(){
+    stopTimer(); updateTimer();
+    timerId=setInterval(function(){
+      secondsElapsed++;
+      if(mode==="timed"){
+        secondsLeft--;
+        if(secondsLeft<=0){secondsLeft=0;updateTimer();finish(true);return;}
+      }
+      updateTimer();
+    },1000);
+  }
+  function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
+  function updateTimer(){
+    $("timer-text").textContent=fmtTime(mode==="timed"?secondsLeft:secondsElapsed);
+    $("timer").classList.toggle("low",mode==="timed"&&secondsLeft<=60);
+  }
+
+  function buildGrid(){
+    var g=$("grid-nums"); g.innerHTML="";
+    deck.forEach(function(_,i){
+      var b=document.createElement("button");
+      b.type="button"; b.textContent=i+1;
+      b.setAttribute("aria-label","Go to question "+(i+1));
+      b.addEventListener("click",function(){current=i;renderQuestion();window.scrollTo(0,0);});
+      g.appendChild(b);
+    });
+  }
+  function refreshGrid(){
+    var btns=$("grid-nums").children;
+    for(var i=0;i<btns.length;i++){
+      btns[i].classList.toggle("answered",answers[i]!==null);
+      btns[i].classList.toggle("current",i===current);
+    }
+  }
+
+  function renderQuestion(){
+    var q=deck[current];
+    $("q-now").textContent=current+1;
+    $("q-cat").textContent=q.cat;
+    $("q-text").textContent=q.q;
+    var vis=$("q-visual");
+    if(q.visual){vis.innerHTML=q.visual;vis.classList.remove("hidden");}
+    else{vis.innerHTML="";vis.classList.add("hidden");}
+
+    var box=$("q-options");
+    box.className="options"+(q.twoCol?" two-col":"");
+    box.innerHTML="";
+    var letters=["A","B","C","D"];
+    q.options.forEach(function(opt,i){
+      var b=document.createElement("button");
+      b.type="button"; b.className="opt"; b.setAttribute("role","radio");
+      b.setAttribute("aria-checked",answers[current]===i?"true":"false");
+      var letter=document.createElement("span"); letter.className="letter"; letter.textContent=letters[i];
+      var label=document.createElement("span");
+      if(q.html){label.innerHTML=opt.html;}else{label.textContent=opt.html;}
+      b.appendChild(letter); b.appendChild(label);
+      b.addEventListener("click",function(){pick(i);});
+      box.appendChild(b);
+    });
+
+    var answered=answers.filter(function(a){return a!==null;}).length;
+    $("progress-fill").style.width=((current+1)/deck.length*100)+"%";
+    $("answered-note").textContent=answered+" of 40 answered"+(answered<40?" — you can revisit any question before submitting.":" — all answered. Ready when you are.");
+    $("btn-back").disabled=current===0;
+    var isLast=current===deck.length-1;
+    $("btn-next").innerHTML=isLast?'Submit test':'Next <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    $("btn-next").disabled=answers[current]===null&&!isLast;
+    $("btn-finish-early").classList.toggle("hidden",isLast||answered===0);
+    refreshGrid();
+  }
+
+  function pick(i){
+    answers[current]=i;
+    var opts=$("q-options").children;
+    for(var k=0;k<opts.length;k++){opts[k].setAttribute("aria-checked",k===i?"true":"false");}
+    $("btn-next").disabled=false;
+    var answered=answers.filter(function(a){return a!==null;}).length;
+    $("answered-note").textContent=answered+" of 40 answered"+(answered<40?" — you can revisit any question before submitting.":" — all answered. Ready when you are.");
+    $("btn-finish-early").classList.toggle("hidden",current===deck.length-1||answered===0);
+    refreshGrid();
+  }
+
+  function tryFinish(){
+    var missing=answers.filter(function(a){return a===null;}).length;
+    if(missing>0){
+      showModal("Submit with gaps?",
+        missing+" question"+(missing===1?" is":"s are")+" still unanswered. Unanswered questions count as wrong — guessing gives you a 1-in-4 shot.",
+        "Keep going","Submit anyway",function(){finish(false);});
+    }else{finish(false);}
+  }
+
+  $("btn-next").addEventListener("click",function(){
+    if(current===deck.length-1){tryFinish();}
+    else{current++;renderQuestion();window.scrollTo(0,0);}
+  });
+  $("btn-back").addEventListener("click",function(){
+    if(current>0){current--;renderQuestion();window.scrollTo(0,0);}
+  });
+  $("btn-finish-early").addEventListener("click",tryFinish);
+  $("btn-quit").addEventListener("click",function(){
+    showModal("Quit this run?","Your answers so far will be discarded and you will head back to the start.","Keep going","Quit",function(){
+      stopTimer();
+      $("screen-quiz").classList.add("hidden");
+      $("screen-start").classList.remove("hidden");
+      window.scrollTo(0,0);
+    });
+  });
+  $("btn-start").addEventListener("click",startTest);
+  $("btn-retake").addEventListener("click",startTest);
+
+  document.addEventListener("keydown",function(e){
+    if($("screen-quiz").classList.contains("hidden"))return;
+    if(!$("modal-back").classList.contains("hidden"))return;
+    var k=e.key.toLowerCase();
+    var map={"1":0,"2":1,"3":2,"4":3,"a":0,"b":1,"c":2,"d":3};
+    if(k in map){pick(map[k]);}
+    else if(k==="enter"&&!$("btn-next").disabled){$("btn-next").click();}
+    else if(k==="arrowleft"&&current>0){current--;renderQuestion();}
+  });
+
+  /* ---------- modal & toast ---------- */
+  var modalAction=null;
+  function showModal(title,body,cancelLabel,confirmLabel,action){
+    $("modal-title").textContent=title;
+    $("modal-body").textContent=body;
+    $("modal-cancel").textContent=cancelLabel;
+    $("modal-confirm").textContent=confirmLabel;
+    modalAction=action;
+    $("modal-back").classList.remove("hidden");
+    $("modal-cancel").focus();
+  }
+  function hideModal(){$("modal-back").classList.add("hidden");modalAction=null;}
+  $("modal-cancel").addEventListener("click",hideModal);
+  $("modal-confirm").addEventListener("click",function(){var a=modalAction;hideModal();if(a)a();});
+  $("modal-back").addEventListener("click",function(e){if(e.target===this)hideModal();});
+
+  var toastId=null;
+  function toast(msg){
+    var t=$("toast"); t.textContent=msg; t.classList.add("show");
+    clearTimeout(toastId);
+    toastId=setTimeout(function(){t.classList.remove("show");},2400);
+  }
+
+  /* ---------- scoring ---------- */
+  function iqFromScore(score){
+    var pts=[[0,68],[5,78],[10,86],[15,94],[20,102],[24,108],[28,115],[32,122],[35,129],[37,134],[39,140],[40,145]];
+    for(var i=1;i<pts.length;i++){
+      if(score<=pts[i][0]){
+        var x0=pts[i-1][0],y0=pts[i-1][1],x1=pts[i][0],y1=pts[i][1];
+        return Math.round(y0+(y1-y0)*(score-x0)/(x1-x0));
+      }
+    }
+    return 145;
+  }
+  function percentile(iq){
+    var z=(iq-100)/15;
+    var t=1/(1+0.2316419*Math.abs(z));
+    var d=0.3989423*Math.exp(-z*z/2);
+    var p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));
+    var cdf=z>0?1-p:p;
+    return Math.min(99.9,Math.max(0.1,cdf*100));
+  }
+  function bandFor(iq){
+    if(iq>=130)return "Very superior — gifted range";
+    if(iq>=115)return "Superior";
+    if(iq>=100)return "Above average";
+    if(iq>=85)return "Average";
+    return "Below average — warm up and retake";
+  }
+  function stripHtml(s){var d=document.createElement("div");d.innerHTML=s;return d.textContent.trim();}
+
+  function finish(timeUp){
+    if(finished)return;
+    finished=true; stopTimer();
+    var score=0, byCat={};
+    DOMAINS.forEach(function(d){byCat[d.name]={right:0,total:0};});
+    deck.forEach(function(q,i){
+      byCat[q.cat].total++;
+      if(answers[i]!==null&&q.options[answers[i]].correct){score++;byCat[q.cat].right++;}
+    });
+    var iq=iqFromScore(score), pct=percentile(iq);
+    var timeTaken=mode==="timed"?900-secondsLeft:secondsElapsed;
+    lastResult={iq:iq,score:score,pct:pct,time:timeTaken,band:bandFor(iq),form:currentForm,byCat:byCat};
+
+    $("screen-quiz").classList.add("hidden");
+    $("screen-results").classList.remove("hidden");
+    $("result-sub").textContent=(timeUp?"Time ran out — ":"")+"Form "+currentForm+" puts you ahead of about "+pct.toFixed(pct>=99||pct<=1?1:0)+"% of people on a normal IQ curve.";
+    $("iq-band").textContent=bandFor(iq);
+    $("stat-score").textContent=score+" / 40";
+    $("stat-acc").textContent=Math.round(score/40*100)+"%";
+    $("stat-time").textContent=fmtTime(timeTaken);
+
+    /* gauge + count-up */
+    var arc=$("gauge-arc"), frac=Math.min(1,Math.max(0,(iq-70)/(145-70)));
+    arc.style.strokeDashoffset="408.4";
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      arc.style.strokeDashoffset=String(408.4*(1-frac));
+    });});
+    var numEl=$("iq-num"), t0=null;
+    function step(ts){
+      if(!t0)t0=ts;
+      var p=Math.min(1,(ts-t0)/1000);
+      numEl.textContent=Math.round(iq*p);
+      if(p<1)requestAnimationFrame(step);
+    }
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){numEl.textContent=iq;}
+    else{requestAnimationFrame(step);}
+
+    /* domain bars */
+    $("breakdown-bars").innerHTML=DOMAINS.map(function(d){
+      var c=byCat[d.name];
+      return '<div class="bar-row"><span class="name">'+d.name+'</span>'
+        +'<span class="track"><span class="fill" style="display:block;width:'+(c.right/c.total*100)+'%"></span></span>'
+        +'<span class="val">'+c.right+'/'+c.total+'</span></div>';
+    }).join("");
+
+    /* review */
+    var check='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+    var cross='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    var dash='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg>';
+    $("review-list").innerHTML=deck.map(function(q,i){
+      var correctOpt=q.options.filter(function(o){return o.correct;})[0];
+      var mine=answers[i]===null?null:q.options[answers[i]];
+      var state=mine===null?"skip":(mine.correct?"ok":"no");
+      var icon=state==="ok"?check:(state==="no"?cross:dash);
+      var ansLine;
+      if(state==="ok"){ansLine='You answered <span class="good">'+escapeHtml(mine.label||stripHtml(mine.html))+'</span> — correct.';}
+      else if(state==="no"){ansLine='You answered <span class="bad">'+escapeHtml(mine.label||stripHtml(mine.html))+'</span>. Correct answer: <b>'+escapeHtml(correctOpt.label||stripHtml(correctOpt.html))+'</b>.';}
+      else{ansLine='Not answered. Correct answer: <b>'+escapeHtml(correctOpt.label||stripHtml(correctOpt.html))+'</b>.';}
+      return '<div class="rev-item"><div class="rev-head"><span class="rev-icon '+state+'">'+icon+'</span>'
+        +'<div class="rev-q">'+(i+1)+'. '+escapeHtml(q.q)+'<span class="rev-cat">'+q.cat+'</span></div></div>'
+        +'<p class="rev-ans">'+ansLine+'</p><p class="rev-why">'+escapeHtml(q.why)+'</p></div>';
+    }).join("");
+
+    /* share-card image preview */
+    shareBlobPromise=null;
+    $("share-preview").classList.add("hidden");
+    getShareBlob().then(function(blob){
+      if(shareUrl)URL.revokeObjectURL(shareUrl);
+      shareUrl=URL.createObjectURL(blob);
+      var img=$("share-img");
+      img.src=shareUrl;
+      img.alt="Share card: estimated IQ "+iq+", "+bandFor(iq)+", "+score+" of 40 correct in "+fmtTime(timeTaken)+", Form "+currentForm;
+      $("share-preview").classList.remove("hidden");
+    },function(){ /* preview is a bonus; copy/download still retry on click */ });
+
+    window.scrollTo(0,0);
+  }
+  function escapeHtml(s){
+    return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  /* ---------- share-card image ---------- */
+  var shareBlobPromise=null, shareUrl=null;
+  function rr(ctx,x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+  function drawShareCard(r){
+    var W=1600,H=900,canvas=document.createElement("canvas");
+    canvas.width=W; canvas.height=H;
+    var ctx=canvas.getContext("2d");
+    var ink="#eef2f8",muted="#9fb0c3",accent="#818cf8",panel="#1a2434",line="#2a3648";
+    ctx.fillStyle="#101623"; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle="rgba(129,140,248,.07)"; ctx.lineWidth=1;
+    var g;
+    for(g=50;g<W;g+=50){ctx.beginPath();ctx.moveTo(g,0);ctx.lineTo(g,H);ctx.stroke();}
+    for(g=50;g<H;g+=50){ctx.beginPath();ctx.moveTo(0,g);ctx.lineTo(W,g);ctx.stroke();}
+    ctx.fillStyle="#4f46e5"; ctx.fillRect(0,0,W,10);
+
+    /* header */
+    ctx.textBaseline="alphabetic"; ctx.textAlign="left";
+    ctx.font='800 34px Sora, sans-serif'; ctx.fillStyle=accent;
+    ctx.fillText("IQ CHECKER",80,92);
+    ctx.font='600 28px "IBM Plex Mono", monospace';
+    var formText="FORM "+r.form, formW=ctx.measureText(formText).width+52;
+    rr(ctx,1520-formW,52,formW,56,28);
+    ctx.fillStyle=panel; ctx.fill(); ctx.strokeStyle=line; ctx.lineWidth=2; ctx.stroke();
+    ctx.fillStyle=muted; ctx.textAlign="center";
+    ctx.fillText(formText,1520-formW/2,90);
+    ctx.strokeStyle=line; ctx.beginPath(); ctx.moveTo(80,132); ctx.lineTo(1520,132); ctx.stroke();
+
+    /* left: the score */
+    ctx.textAlign="left";
+    ctx.font='800 30px Manrope, sans-serif'; ctx.fillStyle=muted;
+    ctx.fillText("ESTIMATED IQ",80,232);
+    ctx.font='800 300px Sora, sans-serif'; ctx.fillStyle=ink;
+    ctx.fillText(String(r.iq),72,512);
+    var bandBg=r.iq>=100?"#27351a":(r.iq>=85?"#262b4d":"#3a2d10");
+    var bandFg=r.iq>=100?"#a3e635":(r.iq>=85?accent:"#fbbf24");
+    ctx.font='800 34px Manrope, sans-serif';
+    var bandW=ctx.measureText(r.band).width+60;
+    rr(ctx,80,548,bandW,64,32); ctx.fillStyle=bandBg; ctx.fill();
+    ctx.fillStyle=bandFg; ctx.fillText(r.band,110,591);
+    ctx.font='700 48px Sora, sans-serif'; ctx.fillStyle=ink;
+    ctx.fillText("Think you can beat it?",80,716);
+    ctx.font='600 29px Manrope, sans-serif'; ctx.fillStyle=muted;
+    ctx.fillText("40 questions · three reasoning domains",80,766);
+    ctx.font='500 24px Manrope, sans-serif';
+    ctx.fillText("Fun estimate — not a clinical IQ assessment.",80,850);
+
+    /* right: stats */
+    var pctText=r.pct.toFixed(r.pct>=99||r.pct<=1?1:0)+"%";
+    var stats=[["CORRECT",r.score+" / 40"],["ACCURACY",Math.round(r.score/40*100)+"%"],
+               ["TIME",fmtTime(r.time)],["AHEAD OF",pctText]];
+    stats.forEach(function(s,i){
+      var x=840+(i%2)*352, y=188+Math.floor(i/2)*172;
+      rr(ctx,x,y,328,148,20);
+      ctx.fillStyle=panel; ctx.fill(); ctx.strokeStyle=line; ctx.lineWidth=2; ctx.stroke();
+      ctx.font='800 24px Manrope, sans-serif'; ctx.fillStyle=muted;
+      ctx.fillText(s[0],x+28,y+52);
+      ctx.font='800 56px Sora, sans-serif'; ctx.fillStyle=ink;
+      ctx.fillText(s[1],x+28,y+116);
+    });
+
+    /* right: domain bars */
+    ctx.font='800 24px Manrope, sans-serif'; ctx.fillStyle=muted;
+    ctx.fillText("STRENGTH BY DOMAIN",840,572);
+    DOMAINS.forEach(function(d,i){
+      var c=r.byCat[d.name], labelY=624+i*76, trackY=labelY+16;
+      ctx.font='700 30px Manrope, sans-serif'; ctx.fillStyle=ink; ctx.textAlign="left";
+      ctx.fillText(d.name,840,labelY);
+      ctx.font='600 28px "IBM Plex Mono", monospace'; ctx.fillStyle=muted; ctx.textAlign="right";
+      ctx.fillText(c.right+"/"+c.total,1520,labelY);
+      rr(ctx,840,trackY,680,16,8); ctx.fillStyle="#232f42"; ctx.fill();
+      if(c.right>0){
+        rr(ctx,840,trackY,Math.max(16,680*c.right/c.total),16,8);
+        ctx.fillStyle=accent; ctx.fill();
+      }
+    });
+    ctx.textAlign="left";
+    return canvas;
+  }
+  function getShareBlob(){
+    if(shareBlobPromise)return shareBlobPromise;
+    var r=lastResult;
+    var fonts=(document.fonts&&document.fonts.load)
+      ? Promise.all([
+          document.fonts.load('800 300px Sora'),
+          document.fonts.load('700 48px Sora'),
+          document.fonts.load('800 34px Manrope'),
+          document.fonts.load('600 28px "IBM Plex Mono"')
+        ]).catch(function(){})
+      : Promise.resolve();
+    shareBlobPromise=fonts.then(function(){
+      return new Promise(function(resolve,reject){
+        if(!r){reject(new Error("no result"));return;}
+        drawShareCard(r).toBlob(function(blob){
+          if(blob)resolve(blob); else reject(new Error("image failed"));
+        },"image/png");
+      });
+    });
+    /* a failed attempt should not poison later clicks */
+    shareBlobPromise.catch(function(){shareBlobPromise=null;});
+    return shareBlobPromise;
+  }
+  function downloadShareImage(){
+    return getShareBlob().then(function(blob){
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement("a");
+      a.href=url; a.download="iq-checker-"+(lastResult?lastResult.form:"result")+".png";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(url);},4000);
+    });
+  }
+
+  $("btn-copy-image").addEventListener("click",function(){
+    if(!lastResult)return;
+    var btn=this, original=btn.innerHTML;
+    btn.disabled=true; btn.textContent="Copying…";
+    function restore(){btn.disabled=false; btn.innerHTML=original;}
+    function copied(){restore(); toast("Result image copied — paste it anywhere.");}
+    function fallback(){
+      downloadShareImage().then(function(){
+        restore();
+        toast("Image copying isn't supported here, so the card downloaded instead.");
+      },function(){
+        restore();
+        toast("Couldn't make the image — long-press the card above to save it.");
+      });
+    }
+    if(navigator.clipboard&&navigator.clipboard.write&&window.ClipboardItem){
+      try{
+        /* passing the blob promise keeps the tap's permission alive
+           while the card renders (required by Safari) */
+        var item=new ClipboardItem({"image/png":getShareBlob()});
+        navigator.clipboard.write([item]).then(copied,function(){
+          /* some browsers only accept a ready-made blob */
+          getShareBlob().then(function(blob){
+            return navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);
+          }).then(copied,fallback);
+        });
+      }catch(e){fallback();}
+    }else{fallback();}
+  });
+
+  $("btn-copy").addEventListener("click",function(){
+    if(!lastResult)return;
+    var text="I scored an estimated IQ of "+lastResult.iq+" ("+lastResult.band.split(" — ")[0]+") on a 40-question IQ checker (Form "+lastResult.form+") — "+lastResult.score+"/40 correct in "+fmtTime(lastResult.time)+", ahead of about "+lastResult.pct.toFixed(0)+"% of people. Think you can beat it?";
+    function done(){toast("Result copied — go challenge someone.");}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text);done();});
+    }else{fallbackCopy(text);done();}
+  });
+  function fallbackCopy(text){
+    var ta=document.createElement("textarea");
+    ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{document.execCommand("copy");}catch(e){}
+    document.body.removeChild(ta);
+  }
+})();
+</script>
+</body>
+</html>
